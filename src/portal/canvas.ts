@@ -1,4 +1,5 @@
 import { tileAt, type MapDef, type ObjectKind, type TileKind } from "../map/mapdef";
+import { traceRect, type Trace } from "./trace";
 
 /* Flat, fast drawing of a map for the editor (redrawn on every brush stroke). */
 
@@ -12,6 +13,8 @@ export interface EditorView {
   selPost: number | null;
   selBuilding: number | null;
   movingPost: number | null;
+  /** School plan drawn over the tiles (under the grid lines, buildings and posts) for tracing. */
+  trace?: Trace;
 }
 
 function glyph(ctx: CanvasRenderingContext2D, kind: ObjectKind, cx: number, cy: number, Z: number) {
@@ -50,7 +53,12 @@ export function drawEditor(cv: HTMLCanvasElement, m: MapDef, v: EditorView): voi
   const ctx = cv.getContext("2d")!;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) { ctx.fillStyle = TILE_COLOR[tileAt(m, x, y)!]; ctx.fillRect(x * Z, y * Z, Z, Z); }
-  ctx.strokeStyle = "rgba(0,0,0,.09)"; ctx.lineWidth = 1;
+  const t = v.trace;
+  if (t?.show) {
+    const [x, y, w, h] = traceRect(t.w, t.h, W, H, t.fit);
+    ctx.globalAlpha = t.alpha; ctx.drawImage(t.img, x, y, w, h); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = t?.show ? "rgba(0,0,0,.22)" : "rgba(0,0,0,.09)"; ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x <= m.cols; x++) { ctx.moveTo(x * Z + .5, 0); ctx.lineTo(x * Z + .5, H); }
   for (let y = 0; y <= m.rows; y++) { ctx.moveTo(0, y * Z + .5); ctx.lineTo(W, y * Z + .5); }

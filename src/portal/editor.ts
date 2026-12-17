@@ -14,6 +14,7 @@ import { showList } from "./list";
 import { placeHtml, wirePlace } from "./place";
 import { postForm } from "./postform";
 import { setEditing } from "./sync";
+import { loadTrace, traceFor, traceHtml, wireTrace } from "./trace";
 
 /*
  * Grid map editor. Every change is saved automatically to this laptop; undo/redo keep a
@@ -74,7 +75,7 @@ export function showEditor(root: HTMLElement, map: MapDef, teacher: TeacherSetti
     <div class="overlay" id="previewOv" hidden><div class="sheet preview"><header class="row"><b>Pratinjau peta</b><span class="spacer"></span><button class="btn" id="previewClose">Tutup</button></header><div class="preview-wrap" id="previewWrap"></div></div></div>`;
 
   const cv = $<HTMLCanvasElement>("edCanvas"), panel = $("edPanel");
-  const redraw = () => drawEditor(cv, m, view);
+  const redraw = () => { view.trace = traceFor(m.id); drawEditor(cv, m, view); };
 
   /* ---------- saving & history ---------- */
   const snapshot = () => JSON.stringify(m);
@@ -266,11 +267,13 @@ export function showEditor(root: HTMLElement, map: MapDef, teacher: TeacherSetti
             <small>Bagian yang terpotong (kanan/bawah) ikut terhapus.</small>
           </div>
           ${placeHtml(m)}
+          ${traceHtml(m)}
           <h3>Daftar pos</h3>
           ${m.posts.length ? `<ol class="post-list" start="0">${m.posts.map((p, i) => `<li><button type="button" class="linkish" data-post="${i}">${esc(p.title || "Pos tanpa judul")}</button></li>`).join("")}</ol>` : `<p class="sub">Belum ada pos. Pilih alat <b>Pos</b>, lalu klik peta.</p>`}
         </section><div id="problems"></div>`;
       $("szApply").onclick = () => resize(+$<HTMLInputElement>("szCols").value, +$<HTMLInputElement>("szRows").value);
       wirePlace(m, changed);
+      wireTrace(m, { redraw, rerender: renderPanel, resize });
       panel.querySelector(".post-list")?.addEventListener("click", (e) => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-post]");
         if (b) select(+b.dataset.post!, null);
@@ -341,6 +344,7 @@ export function showEditor(root: HTMLElement, map: MapDef, teacher: TeacherSetti
   }, { signal });
 
   void loadPhotos(m).then(() => { if (view.selPost != null) renderPanel(); });
+  void loadTrace(m.id).then((t) => { if (t) { redraw(); if (view.selPost == null && view.selBuilding == null) renderPanel(); } });
   redraw();
   renderPanel();
 }
