@@ -130,7 +130,12 @@ export function createGame(canvas: HTMLCanvasElement, stage: HTMLElement, posts:
   requestAnimationFrame(frame);
 
   return {
-    begin(pos) { av.x = pos[0]; av.y = pos[1]; av.px = av.x; av.py = av.y; av.dir = "down"; path = []; canvas.focus(); },
+    begin(pos) {
+      av.x = pos[0]; av.y = pos[1]; av.px = av.x; av.py = av.y; av.dir = "down"; path = [];
+      // Move the camera now: a tap before the next frame must map to the new view, not the old one.
+      follow(cam, av.px, av.py, T, W, H);
+      canvas.focus();
+    },
     stop() { held = stickHeld = null; path = []; },
     nearPost,
     resetPrompt() { lastPrompt = -1; },

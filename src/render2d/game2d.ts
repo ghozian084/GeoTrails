@@ -184,7 +184,10 @@ export function createMapGame(canvas: HTMLCanvasElement, stage: HTMLElement, map
     pose: () => ({ x: av.px + .5, y: av.py + .5, d: angleOf(av.dir) }),
     begin(pos) {
       const [x, y] = walk(pos[0], pos[1]) ? pos : map.start;
-      av.x = x; av.y = y; av.px = x; av.py = y; av.dir = "down"; path = []; canvas.focus();
+      av.x = x; av.y = y; av.px = x; av.py = y; av.dir = "down"; path = [];
+      // Move the camera now: a tap before the next frame must map to the new view, not the old one.
+      follow(map, cam, av.px, av.py, T, W, H);
+      canvas.focus();
     },
     stop() { held = stickHeld = null; path = []; },
     nearPost,
