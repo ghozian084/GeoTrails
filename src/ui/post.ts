@@ -32,11 +32,18 @@ let cur: number | null = null, openedAt = 0;
 /** Feedback for the last non-green check, shown until revised or locked. */
 let lastFb: { id: number; zone: Zone; title: string; msg: string } | null = null;
 
-export function openPost(id: number): void {
+/** Posts opened from a scanned QR card: the field measurement can be saved before the post is solved. */
+const fieldPosts = new Set<number>();
+
+export function openPost(id: number, opts: { field?: boolean } = {}): void {
   if (control().locked.has(id)) { toast(`Pos ${id} sedang dikunci guru.`); return; }
-  if (id > 0 && !isGateDone()) { toast(`Selesaikan Pos 0 (${app.posts[0].title}) dulu`); return; }
+  if (opts.field) fieldPosts.add(id);
+  if (id > 0 && !isGateDone() && !fieldPosts.has(id)) { toast(`Selesaikan Pos 0 (${app.posts[0].title}) dulu`); return; }
   game.stop(); cur = id; openedAt = Date.now(); renderPost(); $("postOv").hidden = false;
-  setTimeout(() => { const i = $<HTMLInputElement>("ans"); if (i && !i.disabled) i.focus(); }, 50);
+  setTimeout(() => {
+    const ph = document.getElementById("phys") as HTMLInputElement | null, i = $<HTMLInputElement>("ans");
+    if (opts.field && ph) ph.focus(); else if (i && !i.disabled) i.focus();
+  }, 50);
 }
 
 export function closePost(): void {
@@ -54,6 +61,8 @@ export function closeAll(): void {
 function renderPost(): void {
   const id = cur!;
   const p = app.posts[id], st = S().posts[id], done = !!st.result, free = isFreePost(id);
+  // Opened from a QR card before Pos 0 is done: only the field measurement, the answer waits.
+  const field = fieldPosts.has(id), gated = id > 0 && !isGateDone(), noAnswer = done || gated;
   const mp = map().posts[id], photo = photoFor(map().id, mp.uid);
   // Illustration when there is no photo: the teacher's template figure, else the built-in scene (Basic).
   const fig = mp.figure ? renderFigure(mp.figure, p.title) : "";
@@ -66,37 +75,40 @@ function renderPost(): void {
     : scene ? `<div class="frame">${scene()}</div>`
     : `<div class="frame no-photo"><div><b>Foto belum tersedia</b><span>Bayangkan objeknya atau amati langsung: ${esc(p.place || p.title)}</span></div></div>`;
   const hintsHtml = p.hints.slice(0, st.hints).map((h, i) => `<div class="hint"><b>P${i + 1}</b>${esc(h)}</div>`).join("");
-  const canHint = st.hints < p.hints.length && !done;
+  const canHint = st.hints < p.hints.length && !noAnswer;
   let fbHtml = "";
   if (done) {
     fbHtml = `<div class="fb ${st.result}"><b>${st.result === "green" ? "Tepat. Pos selesai." : "Jawaban dikunci (mendekati)."}</b><div>Jawabanmu: <b style="font-family:var(--f-mono)">${fmt(st.answer)} ${esc(p.unit)}</b> · Poin: <b>${st.score}</b></div><div style="font-size:14px;color:var(--muted)">Model rujukan: ${esc(p.key)}</div><div class="row"><button class="btn primary" id="closeBtn">Kembali ke peta</button></div></div>`;
   } else if (lastFb && lastFb.id === id) {
     fbHtml = `<div class="fb ${lastFb.zone}"><b>${lastFb.title}</b><div>${esc(lastFb.msg)}</div>${lastFb.zone === "orange" ? `<div class="row"><button class="btn" id="reviseBtn">Revisi jawaban</button><button class="btn tape" id="lockBtn">Kunci jawaban (${orangeScore(st.hints, free)} poin)</button></div>` : ""}</div>`;
   }
+  const physHtml = `<form class="phys" id="physForm">
+        <h3><label for="phys">Fisik: hasil ukur di lapangan</label></h3>
+        <small>${done ? "Saat trail fisik, ukur objek ini lalu simpan hasilnya untuk dibandingkan dengan jawaban virtualmu." : "Kamu memindai kartu QR pos ini. Ukur objeknya, simpan hasilnya, lalu bandingkan dengan jawaban virtualmu."}</small>
+        <div class="answer">
+          <div class="inp"><input id="phys" inputmode="decimal" autocomplete="off" placeholder="hasil ukur" aria-label="Hasil ukur dalam ${esc(p.unit)}" value="${st.physical != null ? esc(fmt(st.physical)) : ""}"><span class="unit">${esc(p.unit)}</span></div>
+          <button class="btn" type="submit">Simpan</button>
+        </div>
+        <div class="phys-out" id="physOut" aria-live="polite">${esc(physSummary(st.answer, st.physical, p.unit))}</div>
+      </form>`;
   const value = done ? esc(fmt(st.answer)) : (st.attempts.length && lastFb && lastFb.id === id ? esc(fmt(st.attempts[st.attempts.length - 1])) : "");
   $("post").innerHTML = `
     <div class="media"><div class="media-in">${media}<div class="cap"><span>${photo ? "Foto" : scene ? "Ilustrasi pengganti foto" : "Tanpa foto"} · ${esc(p.place)}</span><span>Data di foto belum tentu semuanya dipakai</span></div></div></div>
     <div class="body">
-      <header><span class="chip">POS ${p.id}</span><h2 id="ptitle">${esc(p.title)}</h2><button class="x" id="xBtn" aria-label="Tutup">×</button></header>
+      <header><span class="chip">POS ${p.id}</span>${field ? `<span class="chip field-chip">Kartu QR</span>` : ""}<h2 id="ptitle">${esc(p.title)}</h2><button class="x" id="xBtn" aria-label="Tutup">×</button></header>
       <div class="concept">${esc(p.concept)}</div>
       <p class="task">${esc(p.task)}</p>
       <p class="note">${esc(p.note)}</p>
+      ${field && !done ? physHtml : ""}
+      ${gated ? `<p class="note field-gate">Jawaban virtual pos ini terbuka setelah Pos 0 (${esc(app.posts[0].title)}) selesai. Hasil ukur di lapangan sudah bisa disimpan.</p>` : ""}
       <form class="answer" id="ansForm">
-        <div class="inp"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="jawabanmu" aria-label="Jawaban dalam ${esc(p.unit)}" ${done ? "disabled" : ""} value="${value}"><span class="unit">${esc(p.unit)}</span></div>
-        <button class="btn primary" type="submit" ${done ? "disabled" : ""}>Periksa</button>
+        <div class="inp"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="jawabanmu" aria-label="Jawaban dalam ${esc(p.unit)}" ${noAnswer ? "disabled" : ""} value="${value}"><span class="unit">${esc(p.unit)}</span></div>
+        <button class="btn primary" type="submit" ${noAnswer ? "disabled" : ""}>Periksa</button>
         <button class="btn" type="button" id="calcBtn" aria-controls="calc">Kalkulator</button>
       </form>
-      ${calcHtml(!done)}
+      ${calcHtml(!noAnswer)}
       ${fbHtml}
-      ${done ? `<form class="phys" id="physForm">
-        <h3><label for="phys">Fisik: hasil ukur di lapangan</label></h3>
-        <small>Saat trail fisik, ukur objek ini lalu simpan hasilnya untuk dibandingkan dengan jawaban virtualmu.</small>
-        <div class="answer">
-          <div class="inp"><input id="phys" inputmode="decimal" autocomplete="off" placeholder="hasil ukur" value="${st.physical != null ? esc(fmt(st.physical)) : ""}"><span class="unit">${esc(p.unit)}</span></div>
-          <button class="btn" type="submit">Simpan</button>
-        </div>
-        <div class="phys-out" id="physOut" aria-live="polite">${esc(physSummary(st.answer, st.physical, p.unit))}</div>
-      </form>` : ""}
+      ${done ? physHtml : ""}
       <div class="hints">
         <h3><span>Petunjuk</span><span class="attempts">${st.attempts.length} percobaan · ${st.hints} petunjuk</span></h3>
         ${hintsHtml}
@@ -118,8 +130,8 @@ function renderPost(): void {
   if ($("hintBtn")) $("hintBtn").onclick = () => { st.hints++; persist(); renderPost(); };
   if ($("reviseBtn")) $("reviseBtn").onclick = () => { lastFb = null; renderPost(); $("ans").focus(); };
   if ($("lockBtn")) $("lockBtn").onclick = () => { st.result = "orange"; st.score = orangeScore(st.hints, free); lastFb = null; persist(); updateHud(); renderPost(); };
-  $("ansForm").addEventListener("submit", (e) => { e.preventDefault(); check(); });
-  if (done) {
+  $("ansForm").addEventListener("submit", (e) => { e.preventDefault(); if (!noAnswer) check(); });
+  if (done || field) {
     // Saves while typing; the error only shows on an explicit save.
     const commit = (showError: boolean) => {
       const raw = $<HTMLInputElement>("phys").value.trim();

@@ -28,7 +28,7 @@ import { registerOffline } from "../ui/offline";
 // Also stops walking while the teacher holds the class or counts down to a synchronised start.
 const modalOpen = () => !$("postOv").hidden || !$("logOv").hidden || !$("finOv").hidden || waiting(control(), serverNow());
 
-function begin(map: MapDef, S: GroupState): void {
+function begin(map: MapDef, S: GroupState, scanPos?: number): void {
   app.map = map; app.posts = toPosts(map); app.S = S;
   const game = createMapGame($<HTMLCanvasElement>("map"), $("stage"), map, {
     getState: () => app.S, modalOpen, openPost, closeAll, save: persist, onNearPost: showPrompt, allOpen, others,
@@ -54,6 +54,8 @@ function begin(map: MapDef, S: GroupState): void {
   void loadPhotos(map);
   startLive(map, game);
   startResults(map);
+  // Opened from a QR card in the field: straight into that post.
+  if (scanPos != null) openPost(scanPos, { field: true });
 }
 
 initStart(begin, "2d");

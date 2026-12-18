@@ -3,8 +3,9 @@ import { COLORS } from "../core/store";
 import type { GroupState } from "../core/types";
 import type { MapDef } from "../map/mapdef";
 import { minimap } from "../map/minimap";
-import { cachedClass, cacheClass, classMaps, isClassCode, joinedClass, joinedSession, normalizeCode, publicMaps, setJoinedClass, setJoinedSession } from "../cloud/cache";
-import { cloudEnabled, liveEnabled, loadCloud, loadSessions } from "../cloud/config";
+import { cachedClass, cacheClass, cachePublicMap, classMaps, isClassCode, joinedClass, joinedSession, normalizeCode, publicMaps, setJoinedClass, setJoinedSession } from "../cloud/cache";
+import { cloudEnabled, liveEnabled, loadCloud, loadPublic, loadSessions } from "../cloud/config";
+import { parseFieldLink } from "../core/qr";
 import { freshGroup, getMap, loadProgress, saveProgress, studentMaps } from "../map/store";
 import { mapProblems } from "../map/validate";
 import { initExplore } from "./explore";
@@ -43,8 +44,15 @@ function progressHtml(done: number, total: number): string {
  * (resume or new). The chosen map goes into the URL (?map=…) so a reload or the other view keeps it.
  * `mode` is the view this page shows; picking the other view opens its page with the same map.
  */
-export function initStart(begin: (m: MapDef, S: GroupState) => void, mode: ViewMode): void {
+export function initStart(play: (m: MapDef, S: GroupState, scanPos?: number) => void, mode: ViewMode): void {
   const params = new URLSearchParams(location.search);
+  // A scanned QR card (?map=…&pos=…[&kode=…]): open that post once the group's game starts.
+  let scan = parseFieldLink(location.search), scanSeen = false;
+  const begin = (m: MapDef, S: GroupState) => {
+    const pos = scan && scan.map === m.id && scan.pos < m.posts.length ? scan.pos : undefined;
+    scan = null;
+    play(m, S, pos);
+  };
   let maps: MapDef[] = [];
   // "Coba sebagai siswa" from the portal: also allow a hidden map, as long as it is valid.
   const preview = params.get("preview") === "1" ? getMap(params.get("map") ?? "") : undefined;
@@ -122,7 +130,7 @@ export function initStart(begin: (m: MapDef, S: GroupState) => void, mode: ViewM
   // (and on phones, where it would push the map off the screen).
   if (resumable.length || matchMedia("(max-width:600px)").matches) $<HTMLDetailsElement>("howto").open = false;
   let redrawPins = (): void => {};
-  initClassBox(() => { renderList(); redrawPins(); }, (m) => { renderList(); redrawPins(); choose(m); });
+  initClassBox(() => { renderList(); redrawPins(); scanned(); }, (m) => { renderList(); redrawPins(); if (chosen?.id !== m.id) choose(m); }, scan?.code ?? null);
   list.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-id]");
     const m = b && maps.find((x) => x.id === b.dataset.id);
@@ -193,13 +201,42 @@ export function initStart(begin: (m: MapDef, S: GroupState) => void, mode: ViewM
   const wanted = params.get("map");
   const pre = maps.find((m) => m.id === wanted);
   if (pre) choose(pre);
+  if (scan && !scanned() && !scan.code) void fetchPublic(scan.map);
+
+  /**
+   * A scanned card's map is on this device (now or after its class/session code loaded it): choose
+   * it, and if this device already has the group's progress, resume straight into the post.
+   */
+  function scanned(): boolean {
+    if (!scan || scanSeen || $("startOv").hidden) return false;
+    const m = maps.find((x) => x.id === scan!.map);
+    if (!m) return false;
+    scanSeen = true;
+    if (chosen?.id !== m.id) choose(m);
+    const saved = loadProgress(m);
+    if (saved) begin(m, saved);
+    else toast(`Kartu QR Pos ${scan.pos}: tulis nama kelompok, lalu pos itu terbuka.`);
+    return true;
+  }
+
+  /** A card without a code may be for a public map this device has not saved yet. */
+  async function fetchPublic(id: string): Promise<void> {
+    const missing = "Peta dari kartu QR ini belum ada di perangkat ini. Masukkan kode kelas atau sesi dari guru.";
+    if (!cloudEnabled || !navigator.onLine) { toast(missing); return; }
+    try {
+      const m = await (await loadPublic()).downloadPublic(id);
+      if (!m) { toast(missing); return; }
+      cachePublicMap(m);
+      renderList(); redrawPins(); scanned();
+    } catch { toast(missing); }
+  }
 }
 
 /**
  * Code box above the map list: a class code (the class's maps) or a session code (one map, and the
  * group's results go to the teacher). Downloaded maps and photos are kept for offline use.
  */
-function initClassBox(onChange: () => void, onSession: (m: MapDef) => void): void {
+function initClassBox(onChange: () => void, onSession: (m: MapDef) => void, autoCode: string | null): void {
   const box = document.getElementById("classJoin");
   if (!box || !cloudEnabled) return;
   box.hidden = false;
@@ -255,6 +292,8 @@ function initClassBox(onChange: () => void, onSession: (m: MapDef) => void): voi
 
   render();
   const code = joinedClass(), sess = joinedSession();
+  // A scanned QR card carries the class or session code: join it, unless this device already did.
+  if (autoCode && isClassCode(autoCode) && autoCode !== code && autoCode !== sess?.code) { void sync(autoCode, true); return; }
   if (code && navigator.onLine) void sync(code, false);
   // Refresh the session (open or closed, its map) quietly.
   if (sess && navigator.onLine) void syncSession(sess.code, false).catch(() => undefined);

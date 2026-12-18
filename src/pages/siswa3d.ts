@@ -42,8 +42,10 @@ function fail3d(map: MapDef | null, e: unknown): void {
   const old = $("map"); old.replaceWith(old.cloneNode());
 }
 
-function begin(map: MapDef, S: GroupState): void {
-  try { start(map, S); } catch (e) { fail3d(map, e); }
+function begin(map: MapDef, S: GroupState, scanPos?: number): void {
+  try { start(map, S); } catch (e) { fail3d(map, e); return; }
+  // Opened from a QR card in the field: straight into that post.
+  if (scanPos != null) openPost(scanPos, { field: true });
 }
 
 function start(map: MapDef, S: GroupState): void {

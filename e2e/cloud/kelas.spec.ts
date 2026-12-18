@@ -49,6 +49,17 @@ test("guru menerbitkan peta ke kelas, siswa memuatnya dengan kode kelas", async 
   await answer(s, "2");
   await expect(s.locator(".fb.green")).toBeVisible();
 
+  // A phone that never joined scans the post's QR card (with the class code): the class map loads and the post opens.
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto(`/?map=${map.id}&pos=0&kode=${code}`);
+  await expect(phone.locator("#classStatus")).toHaveText("1 peta dari kelas 9A Matematika.");
+  await expect(phone.locator("#chosenName")).toHaveText("Taman Kota");
+  await phone.fill("#gname", "Kelompok A");
+  await phone.click("#startForm button[type=submit]");
+  await expect(phone.locator("#ptitle")).toHaveText("Papan Info");
+  await expect(phone.locator(".field-chip")).toHaveText("Kartu QR");
+  await phone.close();
+
   // Offline (Firestore unreachable): the stored copy is used.
   await s.route(/:8080\//, (r) => r.abort());
   await s.goto("/");

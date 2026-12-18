@@ -397,3 +397,58 @@ test("menu utama: pratinjau avatar ikut nama, kelompok yang pernah main melanjut
   await expect(page.locator("#groupName")).toHaveText("Kelompok Menu");
   await expect(page).toHaveURL(/\?map=basic/);
 });
+
+test("kartu QR: guru mencetak kartu per pos, siswa memindai dan mengisi hasil ukur di lapangan", async ({ page }) => {
+  await page.addInitScript(() => { (window as unknown as { printed: number }).printed = 0; window.print = () => { (window as unknown as { printed: number }).printed++; }; });
+  await page.goto("/guru");
+  await page.fill("#pin1", "2468"); await page.fill("#pin2", "2468");
+  await page.click("#pinForm button[type=submit]");
+  await page.locator(".portal-card", { hasText: "Basic" }).getByRole("button", { name: "Kartu QR" }).click();
+  const cards = page.locator("#printSheet .qr-card");
+  await expect(cards).toHaveCount(6);
+  await expect(cards.nth(3)).toContainText("Pos 3");
+  await expect(cards.nth(3).locator("svg")).toHaveAttribute("aria-label", "Kode QR Pos 3");
+  const link = (i: number) => cards.nth(i).locator(".qr-code").getAttribute("data-link");
+  expect(await link(3)).toMatch(/\/\?map=basic&pos=3$/);
+  await page.fill("#qrCode", "abc");
+  await expect(page.locator("#qrMsg")).toHaveText("Kode terdiri dari 6 huruf/angka.");
+  expect(await link(3)).not.toContain("kode=");
+  await page.fill("#qrCode", "kq7m2p");
+  expect(await link(3)).toMatch(/\/\?map=basic&pos=3&kode=KQ7M2P$/);
+  await page.fill("#qrCode", "");
+  await page.click("#printGo");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".print-bar")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  const pos3 = new URL((await link(3))!).search, pos0 = new URL((await link(0))!).search;
+
+  // A new device scans Pos 3 before Pos 0 is done: name the group, then the post opens for the field measurement only.
+  await page.goto(`/${pos3}`);
+  await expect(page.locator("#chosenName")).toHaveText("Basic");
+  await page.fill("#gname", "Kelompok Lapangan");
+  await page.click("#startForm button[type=submit]");
+  await expect(page.locator("#postOv")).toBeVisible();
+  await expect(page.locator("#ptitle")).toHaveText("Gedung Kelas B");
+  await expect(page.locator(".field-chip")).toHaveText("Kartu QR");
+  await expect(page.locator(".field-gate")).toContainText("setelah Pos 0");
+  await expect(page.locator("#ans")).toBeDisabled();
+  await expect(page.locator("#phys")).toBeFocused();
+  await page.fill("#phys", "12,4");
+  await page.click("#physForm button[type=submit]");
+  const physical = () => page.evaluate(() => JSON.parse(localStorage.getItem("geotrails.peta.progress.basic")!).posts.map((p: { physical: number | null }) => p.physical));
+  await expect.poll(physical).toEqual([null, null, null, 12.4, null, null]);
+  await expect(page).toHaveURL(/\?map=basic$/);
+
+  // The same device scans Pos 0: the group resumes straight into it, the answer can be checked there too.
+  await page.goto(`/${pos0}`);
+  await expect(page.locator("#startOv")).toBeHidden();
+  await expect(page.locator("#groupName")).toHaveText("Kelompok Lapangan");
+  await expect(page.locator("#ptitle")).toHaveText("Tiang Bendera");
+  await expect(page.locator("#ans")).toBeEnabled();
+  await page.fill("#phys", "12,9");
+  await answer(page, "12,6");
+  await expect(page.locator(".fb.green")).toBeVisible();
+  await expect(page.locator("#physOut")).toContainText("lebih kecil dari hasil fisik");
+  await expect.poll(physical).toEqual([12.9, null, null, 12.4, null, null]);
+});

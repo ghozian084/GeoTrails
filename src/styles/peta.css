@@ -207,3 +207,7 @@
   .sheet.menu,.map-card,.continue-card,.swatches button{transition:none}
   .map-card:hover,.continue-card:hover{transform:none}
 }
+
+/* Post opened from a scanned QR card (field mode) */
+.post header .field-chip{background:var(--accent);color:var(--accent-ink)}
+.post .field-gate{border-left:3px solid var(--tape);padding-left:8px}
