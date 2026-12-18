@@ -111,7 +111,7 @@ describe("penyimpanan peta dan progres", () => {
     const m = { ...tiny(), published: false };
     cachePublicMap(m);
     expect(publicMaps().map((x) => x.id)).toEqual([m.id]);
-    expect(studentMaps().map((x) => x.id)).toEqual(["basic", m.id]);
+    expect(studentMaps().map((x) => x.id)).toEqual(["basic", "sizeitup", m.id]);
     expect(getMap(m.id)?.published).toBe(true);
     cachePublicMap({ ...m, name: "Baru" });
     expect(publicMaps()).toHaveLength(1);
@@ -123,18 +123,18 @@ describe("penyimpanan peta dan progres", () => {
   it("Basic selalu pertama; peta guru disimpan, diubah, dihapus", () => {
     const m = tiny();
     saveMap(m);
-    expect(allMaps().map((x) => x.name)).toEqual(["Basic", "Uji"]);
+    expect(allMaps().map((x) => x.name)).toEqual(["Basic", "Contoh Size It Up", "Uji"]);
     m.name = "Uji 2"; saveMap(m);
     expect(getMap(m.id)?.name).toBe("Uji 2");
     deleteMap(m.id);
-    expect(allMaps()).toHaveLength(1);
+    expect(allMaps()).toHaveLength(2);
     expect(() => saveMap(basicMap())).toThrow(/Basic/);
   });
 
   it("hanya peta yang ditampilkan dan valid muncul untuk siswa", () => {
     const shown = { ...tiny(), published: true }, hidden = tiny(), broken = { ...tiny(), published: true, posts: [] };
     [shown, hidden, broken].forEach((m) => saveMap(m));
-    expect(studentMaps().map((m) => m.id)).toEqual(["basic", shown.id]);
+    expect(studentMaps().map((m) => m.id)).toEqual(["basic", "sizeitup", shown.id]);
   });
 
   it("salinan Basic bisa diedit dan berdiri sendiri", () => {
@@ -202,7 +202,7 @@ describe("kelas online (cache lokal)", () => {
     expect(cachedClass("ABC234")?.name).toBe("Kelas 9A");
     expect(classMaps().map((x) => x.id)).toEqual([m.id]);
     expect(classMaps()[0].published).toBe(true);
-    expect(studentMaps().map((x) => x.id)).toEqual(["basic", m.id]);
+    expect(studentMaps().map((x) => x.id)).toEqual(["basic", "sizeitup", m.id]);
     expect(getMap(m.id)?.name).toBe("Uji");
   });
 

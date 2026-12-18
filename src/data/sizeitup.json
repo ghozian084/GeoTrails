@@ -1,0 +1,162 @@
+{
+  "format": "geotrails-sizeitup",
+  "about": "8 pos contoh mode Size It Up di denah sekolah Basic. Blok 'estimate' bersifat opsional: pos tanpa blok itu berjalan seperti biasa. Periksa angka dengan: node scripts/verify-sizeitup.mjs",
+  "name": "Contoh Size It Up",
+  "posts": [
+    {
+      "uid": "siu-pintu", "x": 5, "y": 7,
+      "title": "Pintu Kelas", "place": "Gedung Kelas A", "concept": "Luas persegi panjang · mudah",
+      "task": "Pintu kelas tingginya 2,1 m dan lebarnya 0,9 m. Hitung luas daun pintu itu.",
+      "unit": "m²", "note": "Daun pintu dianggap persegi panjang.",
+      "green": [1.88, 1.9], "orange": [1.7, 2.1], "key": "L = 2,1 × 0,9 = 1,89 m²",
+      "errors": [{ "v": 6, "t": 0.05, "m": "Itu keliling pintu, bukan luasnya. Luas = panjang × lebar." }],
+      "hints": ["Daun pintu berbentuk persegi panjang.", "Luas persegi panjang = panjang × lebar."],
+      "estimate": {
+        "kind": "length", "what": "tinggi pintu kelas", "unit": "m", "value": 2.1,
+        "ref": { "name": "Meja kelas", "size": 0.75, "shape": "meja" },
+        "target": { "shape": "pintu" }, "range": [0.8, 4]
+      }
+    },
+    {
+      "uid": "siu-tiang", "x": 17, "y": 11,
+      "title": "Tiang Bendera", "place": "Lapangan upacara", "concept": "Trigonometri · sudut elevasi · sedang",
+      "task": "Dari titik yang berjarak 15 m dari kaki tiang, sudut elevasi puncak tiang adalah 38,7°. Tinggi mata pengamat 1,5 m. Hitung tinggi tiang bendera.",
+      "unit": "m", "note": "Bulatkan sampai 1 desimal.",
+      "green": [13.4, 13.6], "orange": [12.9, 14.1], "key": "Tinggi = 15 × tan 38,7° + 1,5 ≈ 12,0 + 1,5 = 13,5 m",
+      "errors": [
+        { "v": 12.0, "t": 0.15, "m": "Itu baru tinggi dari mata ke puncak tiang. Tambahkan tinggi mata pengamat." },
+        { "v": 10.9, "t": 0.15, "m": "Sisi depan dan sisi samping sudut dihubungkan oleh tan, bukan sin." }
+      ],
+      "hints": ["Gambar segitiga siku-siku: sisi samping 15 m dan sudut 38,7°.", "Sisi depan = 15 × tan 38,7°. Jangan lupa tinggi mata pengamat."],
+      "figure": { "tpl": "tiang", "labels": [
+        { "name": "Sudut elevasi", "value": "38,7", "unit": "°", "show": true },
+        { "name": "Tinggi mata", "value": "1,5", "unit": "m", "show": true },
+        { "name": "Jarak ke tiang", "value": "15", "unit": "m", "show": false },
+        { "name": "Tinggi pagar", "value": "2", "unit": "m", "show": true }
+      ] },
+      "estimate": {
+        "kind": "length", "what": "jarak pengamat ke kaki tiang", "unit": "m", "value": 15,
+        "ref": { "name": "Siswa", "size": 1.6, "shape": "orang" },
+        "target": { "shape": "pita" }, "range": [3, 40]
+      }
+    },
+    {
+      "uid": "siu-basket-diagonal", "x": 11, "y": 13,
+      "title": "Lapangan Basket: Diagonal", "place": "Lapangan tengah", "concept": "Teorema Pythagoras · mudah",
+      "task": "Lapangan basket sekolah panjangnya 28 m dan lebarnya 15 m. Hitung panjang diagonal lapangan.",
+      "unit": "m", "note": "Bulatkan sampai 2 desimal.",
+      "green": [31.7, 31.8], "orange": [31, 32.5], "key": "d = √(28² + 15²) = √1009 ≈ 31,76 m",
+      "errors": [
+        { "v": 43, "t": 0.5, "m": "Kamu menjumlahkan panjang dan lebar. Pakai teorema Pythagoras: d² = p² + l²." },
+        { "v": 1009, "t": 1, "m": "Itu masih d². Tarik akar kuadratnya." }
+      ],
+      "hints": ["Diagonal membagi lapangan menjadi dua segitiga siku-siku.", "d² = 28² + 15² = 784 + 225."],
+      "figure": { "tpl": "lapangan", "labels": [
+        { "name": "Panjang lapangan", "value": "28", "unit": "m", "show": false },
+        { "name": "Lebar lapangan", "value": "15", "unit": "m", "show": true },
+        { "name": "Jari-jari lingkaran tengah", "value": "1,8", "unit": "m", "show": true }
+      ] },
+      "estimate": {
+        "kind": "length", "what": "panjang lapangan basket", "unit": "m", "value": 28,
+        "ref": { "name": "Siswa", "size": 1.6, "shape": "orang" },
+        "target": { "shape": "lapangan" }, "range": [8, 50]
+      }
+    },
+    {
+      "uid": "siu-basket-sudut", "x": 24, "y": 13,
+      "title": "Lapangan Basket: Sudut Diagonal", "place": "Lapangan tengah", "concept": "Trigonometri · sedang",
+      "task": "Lapangan basket panjangnya 28 m dan lebarnya 15 m. Hitung besar sudut antara diagonal lapangan dan sisi panjangnya.",
+      "unit": "°", "note": "Bulatkan sampai 2 desimal. Pos ini tanpa tebakan ukuran: ukurannya sudah kamu temui di pos diagonal.",
+      "green": [28.1, 28.25], "orange": [27, 29.5], "key": "tan θ = 15/28, θ ≈ 28,18°",
+      "errors": [
+        { "v": 61.82, "t": 0.3, "m": "Itu sudut terhadap sisi lebar. Untuk sisi panjang: tan θ = 15/28." },
+        { "v": 32.39, "t": 0.3, "m": "sin θ = 15/28 keliru: 28 m bukan sisi miring. Pakai tan θ = depan/samping." }
+      ],
+      "hints": ["Sisi panjang (28 m) adalah sisi samping sudut, lebar (15 m) sisi depannya.", "θ = tan⁻¹(15/28). Pastikan kalkulator dalam mode derajat."],
+      "figure": { "tpl": "lapangan", "labels": [
+        { "name": "Panjang lapangan", "value": "28", "unit": "m", "show": true },
+        { "name": "Lebar lapangan", "value": "15", "unit": "m", "show": true },
+        { "name": "Jari-jari lingkaran tengah", "value": "1,8", "unit": "m", "show": true }
+      ] }
+    },
+    {
+      "uid": "siu-ramp", "x": 9, "y": 7,
+      "title": "Ramp Gedung A", "place": "Depan Gedung Kelas A", "concept": "Trigonometri · sinus · mudah",
+      "task": "Ramp di depan Gedung A panjang miringnya 5 m dan membentuk sudut 20° dengan tanah. Hitung tinggi ramp.",
+      "unit": "m", "note": "Bulatkan sampai 2 desimal.",
+      "green": [1.7, 1.72], "orange": [1.6, 1.8], "key": "t = 5 × sin 20° ≈ 1,71 m",
+      "errors": [
+        { "v": 4.7, "t": 0.05, "m": "Itu panjang alas ramp (pakai cos). Tinggi adalah sisi depan sudut: pakai sin." },
+        { "v": 1.82, "t": 0.01, "m": "Panjang miring adalah sisi miring segitiga, jadi pakai sin, bukan tan." }
+      ],
+      "hints": ["Panjang miring 5 m adalah sisi miring segitiga siku-siku.", "sin 20° = tinggi / 5."],
+      "estimate": {
+        "kind": "length", "what": "panjang miring ramp", "unit": "m", "value": 5,
+        "ref": { "name": "Siswa", "size": 1.6, "shape": "orang" },
+        "target": { "shape": "ramp" }, "range": [1, 12]
+      }
+    },
+    {
+      "uid": "siu-tandon", "x": 2, "y": 22,
+      "title": "Tandon Air", "place": "Belakang gudang", "concept": "Volume tabung · sedang",
+      "task": "Tandon air berbentuk tabung dengan diameter 1,2 m dan tinggi 1,5 m. Berapa liter air yang muat bila tandon penuh? (1 m³ = 1.000 L)",
+      "unit": "L", "note": "Bulatkan ke liter terdekat.",
+      "green": [1690, 1700], "orange": [1600, 1800], "key": "V = π × 0,6² × 1,5 ≈ 1,696 m³ ≈ 1.696 L",
+      "errors": [
+        { "v": 6786, "t": 30, "m": "Jari-jari adalah setengah diameter: r = 0,6 m, bukan 1,2 m." },
+        { "v": 1.7, "t": 0.02, "m": "Itu masih dalam m³. Ubah ke liter: kalikan 1.000." }
+      ],
+      "hints": ["Volume tabung = π × r² × t, dengan r = diameter : 2.", "V = π × 0,6² × 1,5 m³, lalu kalikan 1.000 untuk liter."],
+      "figure": { "tpl": "tandon", "labels": [
+        { "name": "Keliling tandon", "value": "377", "unit": "cm", "show": true },
+        { "name": "Tinggi orang", "value": "160", "unit": "cm", "show": true },
+        { "name": "Panjang pipa", "value": "3", "unit": "m", "show": true }
+      ] },
+      "estimate": {
+        "kind": "length", "what": "tinggi tandon air", "unit": "m", "value": 1.5,
+        "ref": { "name": "Siswa", "size": 1.6, "shape": "orang" },
+        "target": { "shape": "tandon" }, "range": [0.4, 4]
+      }
+    },
+    {
+      "uid": "siu-papan", "x": 21, "y": 6,
+      "title": "Papan Tulis", "place": "Kelas di Gedung Kelas B", "concept": "Skala dan luas · menantang (dua langkah)",
+      "task": "Papan tulis kelas berukuran 3,6 m × 1,2 m. Papan itu digambar pada denah kelas berskala 1 : 20. Hitung luas gambar papan tulis pada denah.",
+      "unit": "cm²", "note": "Ubah dulu ke cm.",
+      "green": [107.5, 108.5], "orange": [100, 116], "key": "360 : 20 = 18 cm, 120 : 20 = 6 cm, L = 18 × 6 = 108 cm²",
+      "errors": [
+        { "v": 43200, "t": 100, "m": "Itu luas papan yang sebenarnya. Ubah dulu panjang dan lebar ke ukuran denah (bagi 20)." },
+        { "v": 2160, "t": 5, "m": "Skala berlaku untuk panjang. Luas mengecil dengan faktor 20² = 400, bukan 20." },
+        { "v": 4.32, "t": 0.05, "m": "Itu luas sebenarnya dalam m². Gambar di denah jauh lebih kecil." }
+      ],
+      "hints": ["Ubah ke cm: 360 cm × 120 cm.", "Ukuran di denah: 360 : 20 = 18 cm dan 120 : 20 = 6 cm."],
+      "estimate": {
+        "kind": "length", "what": "panjang papan tulis", "unit": "m", "value": 3.6,
+        "ref": { "name": "Pintu kelas", "size": 2.1, "shape": "pintu" },
+        "target": { "shape": "papan" }, "range": [1, 8]
+      }
+    },
+    {
+      "uid": "siu-pohon", "x": 13, "y": 19,
+      "title": "Pohon dan Gedung", "place": "Taman dekat lapangan", "concept": "Kemiringan dan perbandingan · menantang (dua langkah)",
+      "task": "Sore hari, pohon setinggi 9 m membentuk bayangan sepanjang 12 m. Hitung dulu kemiringan (gradien) sinar matahari dari puncak pohon ke ujung bayangan. Pada saat yang sama, bayangan Gedung Kelas B panjangnya 16 m. Berapa tinggi gedung itu?",
+      "unit": "m", "note": "Sinar matahari pada saat yang sama sejajar.",
+      "green": [11.9, 12.1], "orange": [11.5, 12.5], "key": "Kemiringan = 9/12 = 0,75; tinggi gedung = 0,75 × 16 = 12 m",
+      "errors": [
+        { "v": 21.33, "t": 0.2, "m": "Kamu membagi dengan kemiringan. Tinggi = kemiringan × panjang bayangan." },
+        { "v": 13, "t": 0.05, "m": "Selisih bayangan tidak sama dengan selisih tinggi. Pakai kemiringan yang sama untuk keduanya." }
+      ],
+      "hints": ["Kemiringan = tinggi : panjang bayangan = 9 : 12.", "Tinggi gedung = kemiringan × 16."],
+      "figure": { "tpl": "pohon", "labels": [
+        { "name": "Bayangan pohon", "value": "12", "unit": "m", "show": true },
+        { "name": "Tinggi tongkat", "value": "1", "unit": "m", "show": false },
+        { "name": "Bayangan tongkat", "value": "0,75", "unit": "m", "show": false }
+      ] },
+      "estimate": {
+        "kind": "length", "what": "tinggi pohon", "unit": "m", "value": 9,
+        "ref": { "name": "Siswa", "size": 1.6, "shape": "orang" },
+        "target": { "shape": "pohon" }, "range": [2, 20]
+      }
+    }
+  ]
+}

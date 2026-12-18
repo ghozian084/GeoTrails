@@ -15,6 +15,8 @@ import { app, isGateDone, map, persist, S } from "../map/session";
 import { maybeFinish } from "./finish";
 import { updateHud } from "./hud";
 import { renderFigure } from "../map/figures";
+import { animateReveal, bindGuess, estCardHtml, guessHtml, lockEstimate, revealHtml, sceneHtml } from "./estimate";
+import { sceneSvg } from "../map/silhouettes";
 
 /*
  * Post modal for the Peta app: the original src/ui/post.ts adapted to maps with any number
@@ -35,14 +37,18 @@ let lastFb: { id: number; zone: Zone; title: string; msg: string } | null = null
 /** Posts opened from a scanned QR card: the field measurement can be saved before the post is solved. */
 const fieldPosts = new Set<number>();
 
+/** "Size It Up": the post whose reveal (Ungkap) is on screen. */
+let revealing: number | null = null;
+
 export function openPost(id: number, opts: { field?: boolean } = {}): void {
   if (control().locked.has(id)) { toast(`Pos ${id} sedang dikunci guru.`); return; }
   if (opts.field) fieldPosts.add(id);
   if (id > 0 && !isGateDone() && !fieldPosts.has(id)) { toast(`Selesaikan Pos 0 (${app.posts[0].title}) dulu`); return; }
   game.stop(); cur = id; openedAt = Date.now(); renderPost(); $("postOv").hidden = false;
   setTimeout(() => {
-    const ph = document.getElementById("phys") as HTMLInputElement | null, i = $<HTMLInputElement>("ans");
-    if (opts.field && ph) ph.focus(); else if (i && !i.disabled) i.focus();
+    const ph = document.getElementById("phys") as HTMLInputElement | null, i = document.getElementById("ans") as HTMLInputElement | null;
+    const guess = document.getElementById("siuRange");
+    if (guess) guess.focus(); else if (opts.field && ph) ph.focus(); else if (i && !i.disabled) i.focus();
   }, 50);
 }
 
@@ -50,7 +56,7 @@ export function closePost(): void {
   if (cur == null) return;
   const st = S().posts[cur];
   st.time += Math.round((Date.now() - openedAt) / 1000);
-  cur = null; $("postOv").hidden = true; persist(); updateHud(); game.resetPrompt(); game.focus(); maybeFinish();
+  cur = null; revealing = null; $("postOv").hidden = true; persist(); updateHud(); game.resetPrompt(); game.focus(); maybeFinish();
 }
 
 export function closeAll(): void {
@@ -66,7 +72,10 @@ function renderPost(): void {
   const mp = map().posts[id], photo = photoFor(map().id, mp.uid);
   // Illustration when there is no photo: the teacher's template figure, else the built-in scene (Basic).
   const fig = mp.figure ? renderFigure(mp.figure, p.title) : "";
-  const scene = fig ? () => fig : mp.scene != null ? SCENES[mp.scene] : undefined;
+  // Size It Up: once the estimate is locked, a post without a picture shows the silhouettes at the real size.
+  const e = p.estimate, est = st.est ?? null;
+  const stage = e && !done && !gated && !est ? "guess" : e && est && revealing === id ? "reveal" : null;
+  const scene = fig ? () => fig : mp.scene != null ? SCENES[mp.scene] : e && est ? () => sceneSvg(e, e.value, { label: `Siluet ${e.what}` }) : undefined;
   // A wide photo becomes a panorama; otherwise the built-in illustration, if this post has one.
   const pano = photo ? isPanorama(photo.w, photo.h) : !!scene && !fig && p.media === "pano";
   const media = pano
@@ -92,11 +101,36 @@ function renderPost(): void {
         <div class="phys-out" id="physOut" aria-live="polite">${esc(physSummary(st.answer, st.physical, p.unit))}</div>
       </form>`;
   const value = done ? esc(fmt(st.answer)) : (st.attempts.length && lastFb && lastFb.id === id ? esc(fmt(st.attempts[st.attempts.length - 1])) : "");
+  const mediaHtml = `<div class="media"><div class="media-in">${media}<div class="cap"><span>${photo ? "Foto" : scene ? "Ilustrasi pengganti foto" : "Tanpa foto"} · ${esc(p.place)}</span><span>Data di foto belum tentu semuanya dipakai</span></div></div></div>`;
+  const head = `<header><span class="chip">POS ${p.id}</span>${field ? `<span class="chip field-chip">Kartu QR</span>` : ""}<h2 id="ptitle">${esc(p.title)}</h2><button class="x" id="xBtn" aria-label="Tutup">×</button></header>
+      <div class="concept">${esc(p.concept)}</div>`;
+  const mountMedia = () => {
+    if (!pano) return;
+    if (photo) mountPano($("pano"), photo.url, photo.w / photo.h, p.focus);
+    else mountPano($("pano"), "data:image/svg+xml;charset=utf-8," + encodeURIComponent(scene!()), 4, p.focus);
+  };
+  if (stage && e) {
+    // Tebak (resize and lock once) or Ungkap (animated reveal); the question waits.
+    // The silhouettes take the large media column; the post's picture shrinks into the body (Jelajah).
+    const look = stage !== "guess" ? "" : photo ? `<img src="${esc(photo.url)}" alt="Foto ${esc(p.title)}">` : scene ? scene() : "";
+    $("post").innerHTML = `<div class="media"><div class="media-in">${sceneHtml(mp.uid, e, stage === "reveal" ? est : null)}<div class="cap"><span><b class="siu-blue">Biru</b>: ${esc(e.ref.name)} · <b class="siu-red">Merah</b>: ${esc(e.what)}</span><span>${esc(p.place)}</span></div></div></div><div class="body">${head}${stage === "guess" ? guessHtml(mp.uid, e, look) : revealHtml(e, est!)}</div>`;
+    $("post").setAttribute("aria-labelledby", "ptitle");
+    $("xBtn").onclick = closePost;
+    if (stage === "guess") {
+      bindGuess(mp.uid, e, (guess) => {
+        if (st.est) return;
+        st.est = lockEstimate(e, guess); revealing = id;
+        persist(); updateHud(); renderPost();
+        document.getElementById("siuNext")?.focus();
+      });
+    } else animateReveal(e, est!, () => { revealing = null; renderPost(); document.getElementById("ans")?.focus(); });
+    return;
+  }
   $("post").innerHTML = `
-    <div class="media"><div class="media-in">${media}<div class="cap"><span>${photo ? "Foto" : scene ? "Ilustrasi pengganti foto" : "Tanpa foto"} · ${esc(p.place)}</span><span>Data di foto belum tentu semuanya dipakai</span></div></div></div>
+    ${mediaHtml}
     <div class="body">
-      <header><span class="chip">POS ${p.id}</span>${field ? `<span class="chip field-chip">Kartu QR</span>` : ""}<h2 id="ptitle">${esc(p.title)}</h2><button class="x" id="xBtn" aria-label="Tutup">×</button></header>
-      <div class="concept">${esc(p.concept)}</div>
+      ${head}
+      ${e && est ? estCardHtml(e, est, done) : ""}
       <p class="task">${esc(p.task)}</p>
       <p class="note">${esc(p.note)}</p>
       ${field && !done ? physHtml : ""}
@@ -121,10 +155,7 @@ function renderPost(): void {
       </div>
     </div>`;
   $("post").setAttribute("aria-labelledby", "ptitle");
-  if (pano) {
-    if (photo) mountPano($("pano"), photo.url, photo.w / photo.h, p.focus);
-    else mountPano($("pano"), "data:image/svg+xml;charset=utf-8," + encodeURIComponent(scene!()), 4, p.focus);
-  }
+  mountMedia();
   $("xBtn").onclick = closePost;
   if ($("closeBtn")) $("closeBtn").onclick = closePost;
   if ($("hintBtn")) $("hintBtn").onclick = () => { st.hints++; persist(); renderPost(); };

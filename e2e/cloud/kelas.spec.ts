@@ -32,7 +32,7 @@ test("guru menerbitkan peta ke kelas, siswa memuatnya dengan kode kelas", async 
   const studentCtx = await browser.newContext();
   const s = await studentCtx.newPage();
   await s.goto("/");
-  await expect(s.locator(".map-card")).toHaveCount(1); // only Basic before joining
+  await expect(s.locator(".map-card")).toHaveCount(2); // only the built-in maps (Basic, Contoh Size It Up) before joining
   await s.fill("#classCode", code.toLowerCase());
   await s.click("#classForm button[type=submit]");
   await expect(s.locator("#classStatus")).toHaveText("1 peta dari kelas 9A Matematika.");

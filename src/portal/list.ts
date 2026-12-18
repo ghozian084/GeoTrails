@@ -1,4 +1,5 @@
 import type { TeacherSettings } from "../core/types";
+import { copyOfBuiltIn } from "../map/sizeitup";
 import { saveTeacher } from "../core/store";
 import { $, esc, toast } from "../ui/dom";
 import { copyOfBasic } from "../map/basic";
@@ -117,7 +118,7 @@ export function showList(el: HTMLElement, teacher: TeacherSettings, msg = ""): v
     const act = b.dataset.act;
     if (act === "edit") showEditor(el, cloneMap(m), teacher);
     else if (act === "copy") {
-      const c = m.builtIn ? copyOfBasic(`${m.name} (salinan)`) : { ...cloneMap(m), id: newId("m-"), name: `${m.name} (salinan)`.slice(0, 40), published: false };
+      const c = m.builtIn ? copyOfBuiltIn(m, `${m.name} (salinan)`) : { ...cloneMap(m), id: newId("m-"), name: `${m.name} (salinan)`.slice(0, 40), published: false };
       saveMap(c);
       showList(el, teacher, `Salinan "${esc(c.name)}" dibuat dan masih disembunyikan.`);
     } else if (act === "pub") {

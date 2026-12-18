@@ -1,4 +1,5 @@
 import type { Teacher } from "../cloud/client";
+import { sizeItUpMap } from "../map/sizeitup";
 import { cloudEnabled, liveEnabled, loadCloud, loadLive, loadSessions } from "../cloud/config";
 import { done, postSummary, rankResults, sessionCsv, type SessionResult } from "../cloud/sessiondata";
 import type { SessionInfo } from "../cloud/sessions";
@@ -70,7 +71,7 @@ export function sessionSection(el: HTMLElement, rerender: () => void): void {
       redraw();
     }));
   }
-  const maps = [basicMap(), ...allMaps().filter((m) => !m.builtIn && mapProblems(m).length === 0)];
+  const maps = [basicMap(), sizeItUpMap(), ...allMaps().filter((m) => !m.builtIn && mapProblems(m).length === 0)];
   el.innerHTML = `<h2>Sesi trail</h2>
     <p class="sub">Buat sesi untuk satu peta. Siswa memasukkan kode sesi di layar mulai, dan hasil tiap kelompok (poin, status, jawaban angka per pos) masuk ke sini. Di luar sesi, tidak ada hasil yang dikirim.</p>
     ${!teacher ? `<small>Masuk dengan Google (bagian Kelas online) untuk membuat sesi.</small>` : `

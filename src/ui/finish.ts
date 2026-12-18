@@ -1,6 +1,7 @@
 import { REFLECTION_MAX, REFLECTION_QUESTIONS } from "../data/reflection";
 import { $, esc } from "./dom";
-import { persist, S, total } from "../map/session";
+import { estimates, hasEstimates, persist, S, total } from "../map/session";
+import { idNum } from "../core/estimate";
 import { openLog } from "./log";
 
 /* Finish screen for the Peta app (adapted from src/ui/finish.ts for any number of posts). */
@@ -21,7 +22,14 @@ export function openFinish(): void {
       <label for="refl${i}">${i + 1}. ${esc(q)}</label>
       <textarea id="refl${i}" data-i="${i}" maxlength="${REFLECTION_MAX}">${esc(S().reflection[i] ?? "")}</textarea>
     </div>`).join("");
-  $("fin").innerHTML = `<h2>Trail selesai</h2><p style="color:var(--muted);margin:0">${esc(S().name)} menyelesaikan ${n} pos (${g} hijau, ${n - g} oranye).</p><div class="big">${total()}</div><p style="margin:0 0 6px;font-weight:700">Sebelum trail di lapangan:</p>
+  // Size It Up: question and estimation points apart, then their sum, plus the team's mean error for discussion.
+  const est = hasEstimates() ? estimates() : null;
+  const scores = est
+    ? `<div class="big">${total() + est.score}</div>
+       <dl class="siu-fin"><div><dt>Skor soal</dt><dd>${total()}</dd></div><div><dt>Skor estimasi</dt><dd>${est.score}</dd></div><div><dt>Galat rata-rata tim</dt><dd>${est.meanErr == null ? "–" : `${idNum(est.meanErr, 1)}%`}</dd></div></dl>
+       <p class="siu-fin-note">Galat rata-rata dari ${est.count} tebakan. Bahan diskusi: tebakan mana yang paling meleset, dan pembanding apa yang paling membantu?</p>`
+    : `<div class="big">${total()}</div>`;
+  $("fin").innerHTML = `<h2>Trail selesai</h2><p style="color:var(--muted);margin:0">${esc(S().name)} menyelesaikan ${n} pos (${g} hijau, ${n - g} oranye).</p>${scores}<p style="margin:0 0 6px;font-weight:700">Sebelum trail di lapangan:</p>
    <ol><li>Lengkapi model dan perhitungan tiap pos di lembar kerja.</li><li>Tandai data mana yang kamu taksir dari foto, bukan dari catatan.</li><li>Saat trail fisik, ukur ulang data itu dan isi kolom "Fisik".</li></ol>
    <section class="refl" aria-labelledby="reflTitle">
      <h3 id="reflTitle"><span>Refleksi kelompok</span><span class="attempts" id="reflMsg"></span></h3>
