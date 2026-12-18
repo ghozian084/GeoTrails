@@ -4,6 +4,8 @@ import { loadPhotos, photoFor } from "../map/photos";
 import { SCENES } from "../ui/scenes";
 import { renderFigure } from "../map/figures";
 import { esc } from "../ui/dom";
+import { fieldLink, qrSvg } from "../core/qr";
+import { isClassCode, normalizeCode } from "../cloud/cache";
 
 /*
  * Printable worksheet for the physical trail: an overview of the map with the post numbers, then
@@ -70,32 +72,80 @@ export function worksheetHtml(m: MapDef, withKey: boolean, overviewSrc = ""): st
     ${m.posts.map((p, i) => postBlock(m, p, i, withKey)).join("")}`;
 }
 
-/** Open the print preview for a map. */
-export async function showPrint(m: MapDef): Promise<void> {
+/** Full-screen print preview with a toolbar; only the sheet is printed. */
+function printOverlay(label: string, tools: string, sheetClass = "print-sheet"): HTMLElement {
   document.getElementById("printOv")?.remove();
   const ov = document.createElement("div");
   ov.id = "printOv"; ov.className = "print-ov";
-  ov.innerHTML = `<div class="print-bar" role="toolbar" aria-label="Cetak lembar kerja">
-      <b>Lembar kerja: ${esc(m.name)}</b>
-      <label class="check"><input type="checkbox" id="printKey"> Sertakan kunci jawaban (untuk guru)</label>
+  ov.innerHTML = `<div class="print-bar" role="toolbar" aria-label="${esc(label)}">
+      ${tools}
       <button class="btn primary" id="printGo">Cetak / Simpan PDF</button>
       <button class="btn ghost" id="printClose">Tutup</button>
       <small>Di dialog cetak, pilih "Simpan sebagai PDF" untuk mendapat file PDF.</small>
     </div>
-    <article class="print-sheet" id="printSheet"><p>Menyiapkan lembar kerja…</p></article>`;
+    <article class="${sheetClass}" id="printSheet"><p>Menyiapkan…</p></article>`;
   document.body.appendChild(ov);
   document.body.classList.add("printing");
-  const close = () => { ov.remove(); document.body.classList.remove("printing"); };
-  ov.querySelector<HTMLButtonElement>("#printClose")!.onclick = close;
+  ov.querySelector<HTMLButtonElement>("#printClose")!.onclick = () => { ov.remove(); document.body.classList.remove("printing"); };
+  return ov;
+}
+
+/** Print once every image in the sheet is decoded, so none is missing from the printout. */
+async function printSheet(sheet: HTMLElement): Promise<void> {
+  await Promise.all([...sheet.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
+  window.print();
+}
+
+/** Open the print preview for a map. */
+export async function showPrint(m: MapDef): Promise<void> {
+  const ov = printOverlay("Cetak lembar kerja", `<b>Lembar kerja: ${esc(m.name)}</b>
+      <label class="check"><input type="checkbox" id="printKey"> Sertakan kunci jawaban (untuk guru)</label>`);
 
   await loadPhotos(m).catch(() => undefined);
   const src = overview(m), sheet = ov.querySelector<HTMLElement>("#printSheet")!;
   const render = () => { sheet.innerHTML = worksheetHtml(m, ov.querySelector<HTMLInputElement>("#printKey")!.checked, src); };
   render();
   ov.querySelector<HTMLInputElement>("#printKey")!.onchange = render;
-  ov.querySelector<HTMLButtonElement>("#printGo")!.onclick = async () => {
-    // Wait for every photo, so none is missing from the printout.
-    await Promise.all([...sheet.querySelectorAll("img")].map((img) => img.decode().catch(() => undefined)));
-    window.print();
+  ov.querySelector<HTMLButtonElement>("#printGo")!.onclick = () => void printSheet(sheet);
+}
+
+/** Link base of the student page (RPG 2D), next to the portal: `<origin>/`. */
+export const studentBase = (): string => new URL("./", location.href).href;
+
+/*
+ * QR cards for the physical trail, four per A4 page: each card names the post and holds a QR that
+ * opens that post on the student page, where the group fills in its field measurement. With a class
+ * or session code in the link, a device that has not joined yet loads the map by itself.
+ */
+export function qrCardsHtml(m: MapDef, base: string, code: string | null): string {
+  return m.posts.map((p, i) => {
+    const link = fieldLink(base, m.id, i, code);
+    return `<section class="qr-card">
+      <header><span class="ps-no">Pos ${i}</span><b>${esc(p.title)}</b></header>
+      <small class="qr-place">${esc(p.place)}${p.concept ? ` · ${esc(p.concept)}` : ""}</small>
+      <div class="qr-code" data-link="${esc(link)}">${qrSvg(link, `Kode QR Pos ${i}`)}</div>
+      <p class="qr-how">Pindai dengan kamera HP atau tablet. Pos ini terbuka di GeoTrails, lalu isi <b>hasil ukur di lapangan</b>.</p>
+      <footer><span>${esc(m.name)}${code ? ` · kode ${esc(code)}` : ""}</span><span>GeoTrails</span></footer>
+    </section>`;
+  }).join("");
+}
+
+/** Open the QR card preview for a map. */
+export function showQrCards(m: MapDef): void {
+  const ov = printOverlay("Cetak kartu QR", `<b>Kartu QR: ${esc(m.name)}</b>
+      <label class="qr-code-input">Kode kelas atau sesi (opsional) <input id="qrCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="mis. KQ7M2P"></label>
+      <span class="qr-msg" id="qrMsg" aria-live="polite"></span>`, "print-sheet qr-sheet");
+  const sheet = ov.querySelector<HTMLElement>("#printSheet")!, input = ov.querySelector<HTMLInputElement>("#qrCode")!, msg = ov.querySelector<HTMLElement>("#qrMsg")!;
+  const hint = m.builtIn
+    ? "Basic ada di setiap perangkat: kode tidak wajib."
+    : "Isi kode bila siswa memuat peta ini lewat kode kelas atau sesi, agar HP yang belum bergabung ikut memuat petanya.";
+  const render = () => {
+    const raw = normalizeCode(input.value), ok = !raw || isClassCode(raw);
+    msg.textContent = ok ? hint : "Kode terdiri dari 6 huruf/angka.";
+    msg.classList.toggle("bad", !ok);
+    sheet.innerHTML = qrCardsHtml(m, studentBase(), ok && raw ? raw : null);
   };
+  render();
+  input.addEventListener("input", render);
+  ov.querySelector<HTMLButtonElement>("#printGo")!.onclick = () => void printSheet(sheet);
 }

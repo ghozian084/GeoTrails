@@ -5,7 +5,7 @@ Ide fitur berikutnya, urut dari yang paling bermanfaat. Centang bila sudah seles
 ## Prioritas tinggi
 - [x] **Mode offline sungguhan (PWA)**: service worker, tombol "Unduh untuk offline" (layar mulai dan Portal Guru), dan bisa dipasang seperti aplikasi.
 - [x] **Hasil kelompok terkirim ke guru**, hanya di dalam sesi trail (kode sesi): poin, status dan jawaban angka per pos, petunjuk, durasi; tabel hasil, rekap per pos, unduh CSV.
-- [ ] **QR code untuk trail fisik**: kartu QR per pos untuk ditempel di objek nyata; siswa memindai di lapangan dan mengisi hasil ukur fisik.
+- [x] **QR code untuk trail fisik**: kartu QR per pos untuk ditempel di objek nyata; siswa memindai di lapangan dan mengisi hasil ukur fisik.
 - [ ] **Bahasa Inggris**: tombol ID/EN untuk antarmuka dan soal dua bahasa.
 - [x] **Tes otomatis di GitHub** di setiap PR (CI), plus pemasangan aturan Firebase otomatis.
 
@@ -19,7 +19,7 @@ Ide fitur berikutnya, urut dari yang paling bermanfaat. Centang bila sudah seles
     - [x] 1. Data lokasi peta (lat, lng, nama tempat), isian pin di editor, aturan keamanan untuk kolom baru.
     - [x] 2. Layar Jelajah: peta + pin + kartu trail (tampilan utama layar mulai, terbuka sendiri saat online; daftar peta tetap sebagai cadangan).
     - [x] 3a. Tombol "Dekat saya": lokasi perangkat dan trail terdekat beserta jaraknya (lokasi tidak disimpan dan tidak dikirim).
-    - [ ] 3b. Titik nyata per pos sebagai jembatan ke trail fisik (GPS/QR).
+    - [ ] 3b. Titik nyata per pos sebagai jembatan ke trail fisik (GPS; kartu QR per pos sudah ada).
 
 ## Dunia bersama ala Roblox
 - [ ] **Server dunia terbuka**: siswa dari kelas dan sekolah mana pun masuk ke dunia 3D yang sama dan saling berinteraksi secara realtime, tidak hanya melihat avatar.

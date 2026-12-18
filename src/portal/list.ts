@@ -11,7 +11,7 @@ import { classSection } from "./classes";
 import { exportMap, parseMap } from "./io";
 import { onListShown } from "./sync";
 import { mountSharing } from "./sharing";
-import { showPrint } from "./print";
+import { showPrint, showQrCards } from "./print";
 import { sessionSection } from "./sessions";
 import { offlineBox } from "../ui/offline";
 
@@ -57,6 +57,7 @@ export function showList(el: HTMLElement, teacher: TeacherSettings, msg = ""): v
           <button class="btn" data-act="copy">${m.builtIn ? "Duplikat untuk diedit" : "Duplikat"}</button>
           ${m.builtIn ? "" : `<button class="btn" data-act="pub" ${problems.length && !m.published ? "disabled" : ""}>${m.published ? "Sembunyikan" : "Tampilkan"}</button>`}
           <button class="btn ghost" data-act="print">Cetak lembar kerja</button>
+          <button class="btn ghost" data-act="qr">Kartu QR</button>
           <button class="btn ghost" data-act="export">Ekspor</button>
           ${m.builtIn ? "" : `<button class="btn ghost" data-act="delete">Hapus</button>`}
         </div>
@@ -124,6 +125,7 @@ export function showList(el: HTMLElement, teacher: TeacherSettings, msg = ""): v
       showList(el, teacher);
     } else if (act === "export") exportMap(m);
     else if (act === "print") void showPrint(m);
+    else if (act === "qr") showQrCards(m);
     else if (act === "delete") {
       if (b.dataset.armed !== "1") {
         b.dataset.armed = "1"; b.textContent = "Yakin? Klik lagi"; b.classList.add("tape");
