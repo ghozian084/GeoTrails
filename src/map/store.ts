@@ -1,6 +1,7 @@
 import { normalize } from "../core/store";
+import { BUILT_IN_IDS, sizeItUpMap } from "./sizeitup";
 import type { GroupState } from "../core/types";
-import { basicMap, BASIC_ID } from "./basic";
+import { basicMap } from "./basic";
 import { classMaps, joinedSession, publicMaps } from "../cloud/cache";
 import { walker, type MapDef } from "./mapdef";
 import { mapProblems } from "./validate";
@@ -29,7 +30,7 @@ export function customMaps(): MapDef[] {
 }
 
 /** Basic first, then the teacher's maps. */
-export const allMaps = (): MapDef[] => [basicMap(), ...customMaps()];
+export const allMaps = (): MapDef[] => [basicMap(), sizeItUpMap(), ...customMaps()];
 
 export const getMap = (id: string): MapDef | undefined =>
   allMaps().find((m) => m.id === id) ?? sessionMaps().find((m) => m.id === id) ?? classMaps().find((m) => m.id === id) ?? publicMaps().find((m) => m.id === id);
@@ -47,7 +48,7 @@ export function studentMaps(): MapDef[] {
 
 /** Save a teacher map. `touch` marks it as changed now (false for copies coming from the account). */
 export function saveMap(m: MapDef, touch = true): void {
-  if (m.id === BASIC_ID) throw new Error("Peta Basic tidak bisa diubah. Duplikat dulu.");
+  if (BUILT_IN_IDS.includes(m.id)) throw new Error(`Peta ${m.name} tidak bisa diubah. Duplikat dulu.`);
   if (touch) m.updatedAt = Date.now();
   const list = customMaps();
   const i = list.findIndex((x) => x.id === m.id);
@@ -90,7 +91,7 @@ export function clearTombstone(id: string): void {
 export function freshGroup(name: string, color: string, map: MapDef): GroupState {
   return {
     name, color, pos: [...map.start],
-    posts: map.posts.map((_, id) => ({ id, result: null, answer: null, attempts: [], hints: 0, time: 0, score: 0, work: "", physical: null })),
+    posts: map.posts.map((_, id) => ({ id, result: null, answer: null, attempts: [], hints: 0, time: 0, score: 0, work: "", physical: null, est: null })),
     started: Date.now(), finShown: false, reflection: [],
   };
 }

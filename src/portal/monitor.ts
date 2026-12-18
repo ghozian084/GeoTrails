@@ -1,4 +1,5 @@
 import { esc, toast } from "../ui/dom";
+import { sizeItUpMap } from "../map/sizeitup";
 import { basicMap } from "../map/basic";
 import type { PublishedMap } from "../cloud/client";
 import { loadLive } from "../cloud/config";
@@ -107,7 +108,7 @@ export function stopMonitor(): void {
 export async function startMonitor(cls: string, uid: string, published: PublishedMap[]): Promise<void> {
   stopMonitor();
   code = cls;
-  maps = [basicMap()];
+  maps = [basicMap(), sizeItUpMap()];
   for (const pm of published) { try { maps.push(JSON.parse(pm.json)); } catch { /* skip broken map */ } }
   const live = await loadLive();
   await live.claimClass(cls, uid);

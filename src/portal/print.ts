@@ -137,7 +137,7 @@ export function showQrCards(m: MapDef): void {
       <span class="qr-msg" id="qrMsg" aria-live="polite"></span>`, "print-sheet qr-sheet");
   const sheet = ov.querySelector<HTMLElement>("#printSheet")!, input = ov.querySelector<HTMLInputElement>("#qrCode")!, msg = ov.querySelector<HTMLElement>("#qrMsg")!;
   const hint = m.builtIn
-    ? "Basic ada di setiap perangkat: kode tidak wajib."
+    ? `${m.name} ada di setiap perangkat: kode tidak wajib.`
     : "Isi kode bila siswa memuat peta ini lewat kode kelas atau sesi, agar HP yang belum bergabung ikut memuat petanya.";
   const render = () => {
     const raw = normalizeCode(input.value), ok = !raw || isClassCode(raw);

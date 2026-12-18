@@ -1,3 +1,5 @@
+import type { EstimateState, PostEstimate } from "./estimate";
+
 export type Zone = "green" | "orange" | "red";
 export type Result = "green" | "orange" | null;
 
@@ -26,6 +28,8 @@ export interface Post {
   key: string;
   errors: ErrorPattern[];
   hints: string[];
+  /** "Size It Up": estimate the real size before calculating (optional). */
+  estimate?: PostEstimate;
 }
 
 export interface PostState {
@@ -41,6 +45,8 @@ export interface PostState {
   work: string;
   /** Value measured on the physical trail, to compare with the virtual answer. */
   physical: number | null;
+  /** "Size It Up": the locked estimate (null until locked, or when the post has no estimate). */
+  est?: EstimateState | null;
 }
 
 export interface GroupState {

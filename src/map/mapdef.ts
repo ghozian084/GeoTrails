@@ -1,4 +1,5 @@
 import type { ErrorPattern, Post } from "../core/types";
+import type { PostEstimate } from "../core/estimate";
 import type { PhotoMark, PostFigure } from "./figures";
 
 /*
@@ -46,6 +47,8 @@ export interface MapPost {
   marks?: PhotoMark[];
   media?: "pano" | "img";
   focus?: number;
+  /** "Size It Up": the students estimate a real size before the question (optional). */
+  estimate?: PostEstimate;
 }
 
 /** Where the trail is in the real world: its pin on the Jelajah map (a public place, never a home). */
@@ -112,7 +115,7 @@ export function toPosts(m: MapDef): Post[] {
   return m.posts.map((p, id) => ({
     id, title: p.title, place: p.place, concept: p.concept, task: p.task, unit: p.unit, note: p.note,
     green: p.green, orange: p.orange, key: p.key, errors: p.errors, hints: p.hints,
-    tile: [p.x, p.y], media: p.media ?? "img", focus: p.focus,
+    tile: [p.x, p.y], media: p.media ?? "img", focus: p.focus, ...(p.estimate ? { estimate: p.estimate } : {}),
   }));
 }
 

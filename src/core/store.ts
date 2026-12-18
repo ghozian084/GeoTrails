@@ -15,7 +15,7 @@ export function fresh(name: string, color: string, posts: Post[]): GroupState {
     name,
     color,
     pos: [...START],
-    posts: posts.map((p) => ({ id: p.id, result: null, answer: null, attempts: [], hints: 0, time: 0, score: 0, work: "", physical: null })),
+    posts: posts.map((p) => ({ id: p.id, result: null, answer: null, attempts: [], hints: 0, time: 0, score: 0, work: "", physical: null, est: null })),
     started: Date.now(),
     finShown: false,
     reflection: [],
@@ -28,6 +28,7 @@ export function normalize(v: GroupState): GroupState {
   v.posts.forEach((p) => {
     p.work = typeof p.work === "string" ? p.work : "";
     p.physical = typeof p.physical === "number" ? p.physical : null;
+    p.est = p.est && typeof p.est.guess === "number" && typeof p.est.err === "number" && typeof p.est.score === "number" ? p.est : null;
   });
   return v;
 }
