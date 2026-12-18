@@ -452,3 +452,76 @@ test("kartu QR: guru mencetak kartu per pos, siswa memindai dan mengisi hasil uk
   await expect(page.locator("#physOut")).toContainText("lebih kecil dari hasil fisik");
   await expect.poll(physical).toEqual([12.9, null, null, 12.4, null, null]);
 });
+
+test("siswa: Size It Up — tebak, ungkap, hitung, refleksi; skor estimasi terpisah", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".map-card", { hasText: "Contoh Size It Up" })).toContainText("8 pos");
+  await page.goto("/?map=sizeitup&pos=0");
+  await page.fill("#gname", "Kelompok Taksir");
+  await page.click("#startForm button[type=submit]");
+
+  // Tebak: the question and its numbers wait; the slider shows no metres.
+  const range = page.locator("#siuRange");
+  await expect(range).toBeFocused();
+  await expect(page.locator(".siu-steps .now")).toContainText("Tebak");
+  await expect(page.locator("#post .task")).toHaveCount(0);
+  await expect(range).toHaveAttribute("aria-valuetext", /^posisi \d+ dari 100$/);
+  await page.keyboard.press("End");
+  await expect(range).toHaveValue("400");
+  await page.click("#siuMinus");
+  await expect(range).toHaveValue("398");
+  await range.fill("162"); // 0,8 + 3,2 × 162/400 ≈ 2,1 m
+  await page.click("#siuLock");
+
+  // Ungkap
+  await expect(page.locator(".siu-steps .now")).toContainText("Ungkap");
+  await expect(page.locator("#siuNums")).toContainText("2,1 m");
+  await expect(page.locator(".siu-score dd")).toHaveText("100");
+  await expect(page.locator("#estScore")).toHaveText("100");
+  await page.click("#siuNext");
+
+  // Hitung, then the automatic Refleksi.
+  await expect(page.locator(".siu-steps .now")).toContainText("Hitung");
+  await expect(page.locator("#post .task")).toContainText("2,1 m");
+  await page.fill("#ans", "1,89");
+  await page.click("#ansForm button[type=submit]");
+  await expect(page.locator(".fb.green")).toBeVisible();
+  await expect(page.locator(".siu-refl")).toContainText("Tebakanmu sangat dekat");
+  await expect(page.locator("#score")).toHaveText("100");
+  await page.click("#closeBtn");
+
+  // One lock per post: opening it again shows the result, not the slider.
+  await page.goto("/?map=sizeitup&pos=0");
+  await expect(page.locator(".siu-card")).toContainText("skor 100");
+  await expect(page.locator("#siuRange")).toHaveCount(0);
+  await page.click("#xBtn");
+
+  // A post without an estimate block plays as before.
+  await page.goto("/?map=sizeitup&pos=3");
+  await expect(page.locator("#ans")).toBeEnabled();
+  await expect(page.locator(".siu-steps")).toHaveCount(0);
+  await page.click("#xBtn");
+
+  // Log and CSV list the estimates apart.
+  await page.click("#openLog");
+  await expect(page.locator("#log .sub")).toContainText("Total 100 poin + 100 estimasi");
+  await expect(page.locator("#csvBox")).toHaveValue(/kelompok,pos,yang_ditebak,tebakan,sebenarnya,satuan,galat_persen,skor_estimasi\nKelompok Taksir,0,tinggi pintu kelas,2\.1,2\.1,m,0\.2,100/);
+});
+
+test("siswa: layar Selesai Size It Up memisahkan skor soal dan estimasi", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const posts = Array.from({ length: 8 }, (_, id) => ({ id, result: "green", answer: 1, attempts: [1], hints: 0, time: 5, score: 100, work: "", physical: null,
+      est: id === 3 ? null : { guess: 1, err: id === 0 ? 10 : 20, score: id === 0 ? 91 : 68 } }));
+    localStorage.setItem("geotrails.peta.progress.sizeitup", JSON.stringify({ name: "Tim Selesai", color: "#E4572E", pos: [17, 22], posts, started: Date.now(), finShown: true, reflection: [] }));
+  });
+  await page.goto("/?map=sizeitup");
+  await page.click("#resumeBtn");
+  await page.click("#openLog");
+  await page.click("#reflBtn");
+  const fin = page.locator("#fin");
+  await expect(fin.locator(".big")).toHaveText(String(800 + 91 + 6 * 68));
+  await expect(fin.locator(".siu-fin")).toContainText("Skor soal800");
+  await expect(fin.locator(".siu-fin")).toContainText("Skor estimasi499");
+  await expect(fin.locator(".siu-fin")).toContainText("Galat rata-rata tim18,6%");
+});

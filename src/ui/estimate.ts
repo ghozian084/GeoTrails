@@ -55,7 +55,7 @@ export function guessHtml(key: string, e: PostEstimate, look = ""): string {
     <section class="siu" aria-labelledby="siuQ">
       ${look ? `<div class="siu-look">${look}</div>` : ""}
       <h3 id="siuQ" class="siu-q">Tebak ukuran: ${esc(e.what)}</h3>
-      <p class="siu-how">Geser sampai siluet <b class="siu-red">merah</b> terlihat seukuran ${esc(e.what)} yang sebenarnya, dibandingkan dengan ${esc(e.ref.name.toLowerCase())} (<b class="siu-blue">biru</b>, ±${idNum(e.ref.size)} ${esc(e.unit)}). Angka tebakanmu baru muncul setelah dikunci.</p>
+      <p class="siu-how">Geser sampai siluet <b class="siu-red">merah</b> terlihat seukuran ${esc(e.what)} yang sebenarnya, dibandingkan dengan ${esc(e.ref.name.toLowerCase())} (<b class="siu-blue">biru</b>, ±${idNum(e.ref.size)}&nbsp;${esc(e.unit)}). Angka tebakanmu baru muncul setelah dikunci.</p>
       <div class="siu-ctl">
         <button type="button" class="btn siu-step" id="siuMinus" aria-label="Perkecil sedikit">−</button>
         <input type="range" id="siuRange" min="0" max="${STEPS}" step="1" value="${pos}" aria-label="Ukuran siluet merah" aria-valuetext="${valueText(pos)}">
