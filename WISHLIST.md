@@ -44,6 +44,11 @@ Ide fitur berikutnya, urut dari yang paling bermanfaat. Centang bila sudah seles
 
 ## Untuk siswa
 - [ ] Jenis soal lain: pilihan ganda, jawaban dua angka, cek satuan.
+- Size It Up (estimasi sebelum menghitung, ala Magnitudle):
+  - [x] Tebakan panjang dengan siluet pembanding, skor estimasi terpisah, galat rata-rata tim, peta "Contoh Size It Up" (8 pos).
+  - [ ] Form blok estimasi di editor pos (sekarang lewat impor JSON).
+  - [ ] Tebakan sudut dan luas (skema sudah menyisakan tempat: `kind`).
+  - [ ] Skor estimasi ikut ke hasil sesi trail (perlu aturan Firestore baru).
 - [ ] Mode lomba dengan waktu dan papan peringkat di proyektor.
 - [ ] Aksesibilitas: soal dibacakan, ukuran huruf bisa diperbesar.
 - [ ] Lencana dan pencapaian.

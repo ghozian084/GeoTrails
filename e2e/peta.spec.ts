@@ -360,7 +360,8 @@ test("Jelajah: guru memasang lokasi peta, siswa melihat pin dan memainkannya dal
   await page.goto("/");
   await page.locator('#exploreMap .leaflet-marker-icon[title^="Semesta"]').click();
   await expect(card).toContainText("Basic");
-  await card.getByRole("button", { name: "Main Blox 3D" }).click();
+  await expect(card).toContainText("Contoh Size It Up"); // both built-in maps share the school pin
+  await card.locator(".explore-trail", { hasText: "Basic" }).getByRole("button", { name: "Main Blox 3D" }).click();
   await expect(page).toHaveURL(/\/3d\?map=basic$/);
 
   // Hidden on this device: nothing is loaded from the internet any more, the list is used.

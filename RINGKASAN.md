@@ -2,7 +2,7 @@
 
 Catatan untuk sesi Claude berikutnya dan untuk Bapak. Sesi Claude tidak saling mengingat; yang terbawa hanya isi repo, yaitu file ini, `CLAUDE.md` (aturan dan rincian teknis), dan `WISHLIST.md` (rencana fitur). Panggil dengan perintah `/ringkasan`.
 
-Terakhir diperbarui: 18 Desember 2026, setelah fitur kartu QR.
+Terakhir diperbarui: 18 Desember 2026, setelah fitur Size It Up.
 
 ## 1. Apa itu GeoTrails
 - Math Trail virtual untuk siswa Grade 9 (IGCSE 0607) di Semesta Bilingual Boarding School, Semarang. Pemilik: Bapak Muhammad Ghozian Kafi Ahsan.
@@ -62,7 +62,8 @@ Terakhir diperbarui: 18 Desember 2026, setelah fitur kartu QR.
 | #26 | Menu utama lebih nyaman: halaman penuh dua kolom (Jelajah kiri, kode dan daftar peta kanan), kartu "Lanjutkan petualangan" sekali klik, "Cara bermain" bisa dilipat, langkah 1–2, pratinjau avatar |
 | #27 | Jelajah tahap 3a: tombol "Dekat saya" menampilkan lokasi perangkat dan trail terdekat beserta jaraknya; lokasi tidak disimpan dan tidak dikirim |
 | #28 | Denah sekolah (foto) sebagai latar editor grid untuk dijiplak: kejelasan, penempatan, "Samakan baris dengan foto"; hanya di perangkat guru |
-| (cabang) | Kartu QR untuk trail fisik: guru mencetak 4 kartu per A4 (kode kelas/sesi opsional); siswa memindai, pos itu terbuka dan hasil ukur di lapangan bisa diisi (tetap lokal) |
+| #29 | Kartu QR untuk trail fisik: guru mencetak 4 kartu per A4 (kode kelas/sesi opsional); siswa memindai, pos itu terbuka dan hasil ukur di lapangan bisa diisi (tetap lokal) |
+| (cabang) | Size It Up (ala Magnitudle): pos bisa punya blok estimasi; siswa menebak ukuran nyata dengan siluet sebelum menghitung (Jelajah → Tebak → Ungkap → Hitung → Refleksi). Skor estimasi terpisah + galat rata-rata tim. Peta bawaan "Contoh Size It Up" (8 pos) dan skrip verifikasi jawaban |
 
 ## 5. Keputusan Bapak yang perlu diingat
 - **Hasil kelompok** hanya dikirim di dalam sesi trail yang dibuat guru, dengan kode sesi sendiri (tidak sama dengan kode kelas). Isinya hasil + jawaban angka, dan tersimpan sampai guru menghapus sesi.
@@ -74,6 +75,7 @@ Terakhir diperbarui: 18 Desember 2026, setelah fitur kartu QR.
   - Jelajah menjadi tampilan utama layar mulai.
   - "Dekat saya" dikerjakan dulu (tahap 3a); titik nyata per pos menyusul.
 - **Kartu QR:** memindai kartu langsung membuka pos itu di halaman siswa (bukan halaman lapangan terpisah). Hasil ukur fisik tetap lokal, tidak dikirim ke guru. Cetak 4 kartu per A4.
+- **Size It Up:** yang ditebak adalah ukuran yang menjadi data soal (bukan jawabannya). Blok estimasi diisi lewat JSON dulu; form editor menyusul. Lapangan basket dipecah menjadi dua pos (diagonal, sudut); pos sudut tanpa tebakan. Skor estimasi hanya lokal (tidak dikirim ke sesi/mode bersama). 8 pos contoh menjadi peta bawaan kedua, Basic tidak berubah.
 - **Pin Basic** di koordinat -7.04, 110.356 (disetujui Bapak).
 
 ## 6. Yang belum dikerjakan
@@ -81,6 +83,7 @@ Lihat `WISHLIST.md` untuk daftar lengkap. Yang paling dekat:
 - Jelajah tahap 3b: titik nyata per pos (GPS). Kartu QR per pos sudah ada.
 - Analisis kesalahan: pos yang paling sering salah dan kesalahan umum. Datanya sudah tersedia dari hasil sesi.
 - Bahasa Inggris (tombol ID/EN).
+- Size It Up lanjutan: form estimasi di editor guru, tebakan sudut dan luas.
 - Bank soal, jenis soal lain, mode lomba, aksesibilitas, lencana.
 - Teknis: pembersihan data sesi terjadwal, Firebase App Check, domain `geotrails.alhazed.my.id`.
 
