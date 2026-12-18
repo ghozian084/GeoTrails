@@ -69,6 +69,7 @@ export function deleteMap(id: string): void {
 export function removeLocalMap(id: string): void {
   localStorage.setItem(MAPS_KEY, JSON.stringify(customMaps().filter((m) => m.id !== id)));
   clearProgress(id);
+  deletePhoto(traceKey(id)).catch(() => { /* no IndexedDB, or nothing stored */ });
 }
 
 export interface Tombstone { id: string; at: number }
@@ -151,6 +152,8 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 }
 
 export const photoKey = (mapId: string, uid: string): string => `${mapId}:${uid}`;
+/** The editor's tracing plan (school plan photo) for a map: this device only, never synced or shown to students. */
+export const traceKey = (mapId: string): string => `${mapId}:#denah`;
 export const getPhoto = (key: string): Promise<Blob | undefined> => tx("readonly", (s) => s.get(key));
 export const putPhoto = (key: string, blob: Blob): Promise<IDBValidKey> => tx("readwrite", (s) => s.put(blob, key));
 export const deletePhoto = (key: string): Promise<undefined> => tx("readwrite", (s) => s.delete(key));

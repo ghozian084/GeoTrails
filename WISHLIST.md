@@ -31,7 +31,7 @@ Ide fitur berikutnya, urut dari yang paling bermanfaat. Centang bila sudah seles
 - [x] Dasar sudah ada: mode bersama per kelas (avatar kelompok lain dan papan skor langsung, 2D dan 3D).
 
 ## Untuk guru
-- [ ] Denah sekolah (foto) sebagai latar di editor grid untuk dijiplak.
+- [x] Denah sekolah (foto) sebagai latar di editor grid untuk dijiplak (hanya di perangkat guru, tidak terlihat siswa).
 - [x] Kendali kelas langsung: tahan dan mulai serentak, kirim pesan ke semua kelompok, buka/kunci pos (hentikan sesi = "Hapus data sesi").
 - [ ] Analisis kesalahan: pos yang paling sering salah dan kesalahan umum yang paling sering muncul (dasarnya sudah ada: jawaban angka per pos di hasil sesi dan rekap per pos).
 - Gambar soal dengan label ukuran (seperti ilustrasi Basic):

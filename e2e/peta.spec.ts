@@ -263,6 +263,47 @@ async function fakeTiles(page: Page) {
   return { count: () => tiles, reset: () => { tiles = 0; } };
 }
 
+test("guru memasang denah sekolah sebagai latar editor untuk dijiplak; denah tidak ikut ke peta", async ({ page }) => {
+  const map = { ...demoMap(), published: true };
+  await page.goto("/guru");
+  await page.fill("#pin1", "2468"); await page.fill("#pin2", "2468");
+  await page.click("#pinForm button[type=submit]");
+  await page.evaluate((m) => localStorage.setItem("geotrails.peta.maps", JSON.stringify([m])), map);
+  await page.goto(`/guru?edit=${map.id}`);
+  // Red channel in the middle of tile (1, 1) of the editor canvas.
+  const red = () => page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>("#edCanvas")!, k = c.width / c.clientWidth;
+    return c.getContext("2d")!.getImageData(Math.round(33 * k), Math.round(33 * k), 1, 1).data[0];
+  });
+  const before = await red();
+  const plan = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 1600; c.height = 1000; const x = c.getContext("2d")!; x.fillStyle = "#ff0000"; x.fillRect(0, 0, 1600, 1000); return c.toDataURL("image/png").split(",")[1]; });
+  await page.setInputFiles("#trFile", { name: "denah.png", mimeType: "image/png", buffer: Buffer.from(plan, "base64") });
+  await expect(page.locator("#trShow")).toBeChecked();
+  await expect.poll(red).toBeGreaterThan(before + 40);
+  await page.uncheck("#trShow");
+  await expect.poll(red).toBe(before);
+  await page.check("#trShow");
+
+  // "Samakan baris": a 16:10 plan at 20 columns gives 13 rows.
+  const cols = map.cols, want = Math.round(cols * 1000 / 1600);
+  await page.click("#trRatio");
+  await expect(page.locator("#szRows")).toHaveValue(String(want));
+  await page.click("#edBack");
+  const saved = await page.evaluate(() => localStorage.getItem("geotrails.peta.maps")!);
+  expect(JSON.parse(saved)[0].rows).toBe(want);
+  expect(saved).not.toContain("denah"); // the plan is not part of the map
+
+  // Kept on this device: back in the editor after a reload, until it is removed.
+  await page.goto(`/guru?edit=${map.id}`);
+  await expect(page.locator("#trDel")).toBeVisible();
+  await expect.poll(red).toBeGreaterThan(before + 40);
+  await page.click("#trDel");
+  await expect(page.locator("#trShow")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#trFile")).toBeAttached();
+  await expect(page.locator("#trDel")).toHaveCount(0);
+});
+
 test("Jelajah: guru memasang lokasi peta, siswa melihat pin dan memainkannya dalam 2D atau 3D", async ({ page }) => {
   const tiles = await fakeTiles(page);
   const map = { ...demoMap(), published: true };

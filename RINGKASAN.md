@@ -60,7 +60,8 @@ Terakhir diperbarui: 18 November 2026, setelah PR #26.
 | #24 | Jelajah ala MathCityMap sebagai tampilan utama layar mulai: peta dunia OpenStreetMap dengan pin trail, kartu trail lalu Main RPG 2D/Blox 3D; guru mengisi "Lokasi di Jelajah" di editor |
 | #25 | `RINGKASAN.md` dan perintah `/ringkasan` |
 | #26 | Menu utama lebih nyaman: halaman penuh dua kolom (Jelajah kiri, kode dan daftar peta kanan), kartu "Lanjutkan petualangan" sekali klik, "Cara bermain" bisa dilipat, langkah 1–2, pratinjau avatar |
-| (cabang) | Jelajah tahap 3a: tombol "Dekat saya" menampilkan lokasi perangkat dan trail terdekat beserta jaraknya; lokasi tidak disimpan dan tidak dikirim |
+| #27 | Jelajah tahap 3a: tombol "Dekat saya" menampilkan lokasi perangkat dan trail terdekat beserta jaraknya; lokasi tidak disimpan dan tidak dikirim |
+| (cabang) | Denah sekolah (foto) sebagai latar editor grid untuk dijiplak: kejelasan, penempatan, "Samakan baris dengan foto"; hanya di perangkat guru |
 
 ## 5. Keputusan Bapak yang perlu diingat
 - **Hasil kelompok** hanya dikirim di dalam sesi trail yang dibuat guru, dengan kode sesi sendiri (tidak sama dengan kode kelas). Isinya hasil + jawaban angka, dan tersimpan sampai guru menghapus sesi.
@@ -79,7 +80,7 @@ Lihat `WISHLIST.md` untuk daftar lengkap. Yang paling dekat:
 - QR code untuk trail fisik (kartu QR per pos).
 - Analisis kesalahan: pos yang paling sering salah dan kesalahan umum. Datanya sudah tersedia dari hasil sesi.
 - Bahasa Inggris (tombol ID/EN).
-- Denah sekolah (foto) sebagai latar editor, bank soal, jenis soal lain, mode lomba, aksesibilitas, lencana.
+- Bank soal, jenis soal lain, mode lomba, aksesibilitas, lencana.
 - Teknis: pembersihan data sesi terjadwal, Firebase App Check, domain `geotrails.alhazed.my.id`.
 
 ## 7. Catatan teknis yang pernah menjebak
