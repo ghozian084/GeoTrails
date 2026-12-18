@@ -53,7 +53,7 @@ export const refWidth = (shape: RefShape, s: number): number => (shape === "meja
  * Target silhouette starting at x, `s` = the estimated dimension in pixels (height for
  * vertical shapes, length for the others). `ghost` draws only a dashed outline.
  */
-export function targetSvg(shape: TargetShape, x: number, s: number, c = TARGET_COLOR, ghost = false): string {
+export function targetSvg(shape: TargetShape, x: number, s: number, c = TARGET_COLOR, ghost = false, lift = 70): string {
   const G = GROUND;
   const paint = ghost ? `fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="8 6"` : `fill="${c}"`;
   switch (shape) {
@@ -79,8 +79,9 @@ export function targetSvg(shape: TargetShape, x: number, s: number, c = TARGET_C
       return `<rect x="${r(x)}" y="${r(G - s)}" width="${r(w)}" height="${r(s)}" rx="2" ${paint}/>${ghost ? "" : `<circle cx="${r(x + w * 0.82)}" cy="${r(G - s * 0.48)}" r="${r(Math.max(2, s * 0.025))}" fill="#fff"/>`}`;
     }
     case "papan": {
-      const h = s / 3, bottom = G - 70;
-      return `<rect x="${r(x)}" y="${r(bottom - h)}" width="${r(s)}" height="${r(h)}" rx="3" ${paint}/><rect x="${r(x + s * 0.08)}" y="${bottom}" width="5" height="70" ${paint}/><rect x="${r(x + s * 0.92 - 5)}" y="${bottom}" width="5" height="70" ${paint}/>`;
+      // Board on two legs; `lift` (the leg height) follows the scene's scale, so it gives no false clue.
+      const h = s / 3, bottom = G - lift;
+      return `<rect x="${r(x)}" y="${r(bottom - h)}" width="${r(s)}" height="${r(h)}" rx="3" ${paint}/><rect x="${r(x + s * 0.08)}" y="${r(bottom)}" width="5" height="${r(lift)}" ${paint}/><rect x="${r(x + s * 0.92 - 5)}" y="${r(bottom)}" width="5" height="${r(lift)}" ${paint}/>`;
     }
     case "lapangan": {
       // A court seen slightly from above: a strip whose front edge is the estimated length.
@@ -99,16 +100,24 @@ export function targetSvg(shape: TargetShape, x: number, s: number, c = TARGET_C
   }
 }
 
+/** The target for a post at `value` (in the post's unit), placed and scaled like the scene. */
+export function drawTarget(e: PostEstimate, value: number, ghost = false): string {
+  const s = sceneScale(e);
+  return targetSvg(e.target.shape, targetX(e, s), value * s, ghost ? GHOST_COLOR : TARGET_COLOR, ghost, e.ref.size * s * 0.4);
+}
+
 /** Where the target starts: right of the reference, with a gap. */
 export const targetX = (e: PostEstimate, scale: number): number => Math.max(TARGET_X, REF_X + refWidth(e.ref.shape, e.ref.size * scale) + 40);
 
 /** The whole scene: ground, the reference, a faint line at the reference's height, and the target at `value`. */
 export function sceneSvg(e: PostEstimate, value: number, opts: { ghost?: number; label?: string } = {}): string {
-  const s = sceneScale(e), refPx = e.ref.size * s, tx = targetX(e, s);
+  const s = sceneScale(e), refPx = e.ref.size * s;
   const guide = isVertical(e.target.shape) ? `<line x1="40" y1="${r(GROUND - refPx)}" x2="${RIGHT}" y2="${r(GROUND - refPx)}" stroke="${REF_COLOR}" stroke-width="1.5" stroke-dasharray="4 6" opacity=".45"/>` : "";
   // The guess stays as a dark dashed outline drawn over the target, so it shows on top of the red.
-  const ghost = opts.ghost != null ? `<g class="siu-ghost">${targetSvg(e.target.shape, tx, opts.ghost * s, GHOST_COLOR, true)}</g>` : "";
-  return `<svg viewBox="0 0 ${SCENE_W} ${SCENE_H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.label ?? "Siluet pembanding dan objek"}">
+  const ghost = opts.ghost != null ? `<g class="siu-ghost">${drawTarget(e, opts.ghost, true)}</g>` : "";
+  // Lengths along the ground need little height: crop the empty sky.
+  const top = isVertical(e.target.shape) || e.target.shape === "papan" ? 0 : Math.max(0, Math.min(GROUND - refPx - 40, GROUND - 230));
+  return `<svg viewBox="0 ${r(top)} ${SCENE_W} ${r(SCENE_H - top)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.label ?? "Siluet pembanding dan objek"}">
     <rect x="0" y="${GROUND}" width="${SCENE_W}" height="${SCENE_H - GROUND}" fill="#8E9A8F" opacity=".35"/><line x1="0" y1="${GROUND}" x2="${SCENE_W}" y2="${GROUND}" stroke="#56645B" stroke-width="2"/>
-    ${guide}<g class="siu-ref">${refSvg(e.ref.shape, REF_X, refPx)}</g><g class="siu-target" data-target>${targetSvg(e.target.shape, tx, value * s)}</g>${ghost}</svg>`;
+    ${guide}<g class="siu-ref">${refSvg(e.ref.shape, REF_X, refPx)}</g><g class="siu-target" data-target>${drawTarget(e, value)}</g>${ghost}</svg>`;
 }

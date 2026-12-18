@@ -1,5 +1,5 @@
 import { estError, estFeedback, estScore, idNum, type EstimateState, type PostEstimate } from "../core/estimate";
-import { sceneScale, sceneSvg, targetSvg, targetX } from "../map/silhouettes";
+import { drawTarget, sceneSvg } from "../map/silhouettes";
 import { esc } from "./dom";
 
 /*
@@ -72,12 +72,11 @@ const valueText = (pos: number) => `posisi ${Math.round((pos / STEPS) * 100)} da
 export function bindGuess(key: string, e: PostEstimate, onLock: (guess: number) => void): void {
   const range = document.getElementById("siuRange") as HTMLInputElement;
   const target = document.querySelector<SVGGElement>("#siuScene [data-target]")!;
-  const s = sceneScale(e), tx = targetX(e, s);
   const draw = () => {
     const pos = +range.value;
     starts.set(key, pos);
     range.setAttribute("aria-valuetext", valueText(pos));
-    target.innerHTML = targetSvg(e.target.shape, tx, valueAt(e, pos) * s);
+    target.innerHTML = drawTarget(e, valueAt(e, pos));
   };
   range.addEventListener("input", draw);
   const nudge = (d: number) => { range.value = String(Math.max(0, Math.min(STEPS, +range.value + d))); draw(); };
@@ -113,16 +112,15 @@ export function revealHtml(e: PostEstimate, st: EstimateState): string {
 /** Grow or shrink the red silhouette from the guess to the real size, then show the numbers. */
 export function animateReveal(e: PostEstimate, st: EstimateState, onNext: () => void): void {
   const target = document.querySelector<SVGGElement>("#siuScene [data-target]")!, nums = document.getElementById("siuNums")!;
-  const s = sceneScale(e), tx = targetX(e, s);
   document.getElementById("siuNext")!.onclick = onNext;
   const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const end = () => { target.innerHTML = targetSvg(e.target.shape, tx, e.value * s); nums.classList.add("shown"); };
+  const end = () => { target.innerHTML = drawTarget(e, e.value); nums.classList.add("shown"); };
   if (reduce) { end(); return; }
   const t0 = performance.now(), dur = 1100;
   const frame = (t: number) => {
     if (!target.isConnected) return;
     const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
-    target.innerHTML = targetSvg(e.target.shape, tx, (st.guess + (e.value - st.guess) * ease) * s);
+    target.innerHTML = drawTarget(e, st.guess + (e.value - st.guess) * ease);
     if (k < 1) requestAnimationFrame(frame); else end();
   };
   requestAnimationFrame(frame);

@@ -63,19 +63,20 @@ export const isVertical = (s: TargetShape): boolean => s === "tiang" || s === "p
 export function estFeedback(e: PostEstimate, guess: number): string {
   const err = estError(guess, e.value), ratio = e.value / e.ref.size;
   const refName = e.ref.name.toLowerCase();
-  const compare = ratio >= 1.15
-    ? `${capital(e.what)} kira-kira ${idNum(ratio, 1)} kali ${refName} (±${idNum(e.ref.size)} ${e.unit}).`
-    : ratio <= 0.87
-      ? `${capital(e.what)} kira-kira ${idNum(ratio * 100, 0)}% dari ${refName} (±${idNum(e.ref.size)} ${e.unit}).`
-      : `${capital(e.what)} hampir sama dengan ${refName} (±${idNum(e.ref.size)} ${e.unit}).`;
-  if (err <= EST_FULL_PCT) return `Tebakanmu sangat dekat (galat ${idNum(err, 0)}%). ${compare}`;
+  const size = `(±${idNum(e.ref.size)} ${e.unit})`;
+  const compare = (withSize: boolean) => {
+    const r = withSize ? `${refName} ${size}` : refName;
+    return ratio >= 1.15 ? `${e.what} kira-kira ${idNum(ratio, 1)} kali ${r}.`
+      : ratio <= 0.87 ? `${e.what} kira-kira ${idNum(ratio * 100, 0)}% dari ${r}.`
+      : `${e.what} hampir sama dengan ${r}.`;
+  };
+  if (err <= EST_FULL_PCT) return `Tebakanmu sangat dekat (galat ${idNum(err, 0)}%). ${capital(compare(true))}`;
   const big = guess > e.value;
   const dir = isVertical(e.target.shape) ? (big ? "terlalu tinggi" : "terlalu pendek") : (big ? "terlalu panjang" : "terlalu pendek");
-  return `Tebakanmu ${idNum(err, 0)}% ${dir}. Coba bandingkan dengan ${refName} (±${idNum(e.ref.size)} ${e.unit}): ${lower(compare)}`;
+  return `Tebakanmu ${idNum(err, 0)}% ${dir}. Coba bandingkan dengan ${refName} ${size}: ${compare(false)}`;
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** A locked estimate in a group's progress. */
 export interface EstimateState { guess: number; err: number; score: number }

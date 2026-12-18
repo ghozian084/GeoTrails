@@ -261,3 +261,9 @@
 .siu-refl b{font-family:var(--f-display);margin-right:6px}
 @media (max-width:620px){.siu-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.siu-q{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.siu-nums{transition:none}}
+.siu-fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}
+.siu-fin div{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.siu-fin dt{font-size:12px;color:var(--muted)}
+.siu-fin dd{margin:2px 0 0;font:700 20px var(--f-mono)}
+.siu-fin-note{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.est-score span{color:var(--ink)}

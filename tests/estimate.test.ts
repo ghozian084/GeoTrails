@@ -32,7 +32,7 @@ describe("skor estimasi (Size It Up)", () => {
   });
 
   it("refleksi otomatis menyebut arah, galat, dan pembanding", () => {
-    expect(estFeedback(est(), 7.8)).toBe("Tebakanmu 22% terlalu pendek. Coba bandingkan dengan siswa (±1,6 m): tinggi pohon kira-kira 6,3 kali siswa (±1,6 m).");
+    expect(estFeedback(est(), 7.8)).toBe("Tebakanmu 22% terlalu pendek. Coba bandingkan dengan siswa (±1,6 m): tinggi pohon kira-kira 6,3 kali siswa.");
     expect(estFeedback(est(), 13)).toMatch(/^Tebakanmu 30% terlalu tinggi\./);
     expect(estFeedback(est({ target: { shape: "lapangan" } }), 13)).toMatch(/terlalu panjang/);
     expect(estFeedback(est(), 10.3)).toMatch(/^Tebakanmu sangat dekat \(galat 3%\)\. Tinggi pohon kira-kira 6,3 kali siswa/);
@@ -98,5 +98,21 @@ describe("progres lama tetap terbaca", () => {
     normalize(S);
     expect(S.posts[0].est).toEqual({ guess: 2, err: 4.8, score: 100 });
     expect(S.posts[1].est).toBeNull();
+  });
+});
+
+describe("siluet Size It Up", () => {
+  it("objek pada ukuran slider terbesar tetap muat di gambar", async () => {
+    const { sceneScale, targetX, sceneSvg, SCENE_W, GROUND } = await import("../src/map/silhouettes");
+    const { isVertical } = await import("../src/core/estimate");
+    for (const p of sizeItUpMap().posts) {
+      const e = p.estimate;
+      if (!e) continue;
+      const s = sceneScale(e), big = e.range[1] * s;
+      if (isVertical(e.target.shape)) expect(big, p.title).toBeLessThanOrEqual(GROUND - 40);
+      else expect(targetX(e, s) + big * (e.target.shape === "ramp" ? Math.cos(Math.PI / 9) : 1), p.title).toBeLessThanOrEqual(SCENE_W);
+      // No metre value is written in the guessing scene.
+      expect(sceneSvg(e, e.range[0])).not.toMatch(/<text/);
+    }
   });
 });
