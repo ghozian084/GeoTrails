@@ -66,7 +66,9 @@ function renderGate(): void {
       ${creating ? "" : `<details class="pin-help"><summary>Lupa PIN?</summary><p>Hapus data situs GeoTrails di pengaturan browser laptop ini. Cara ini juga menghapus progres kelompok, foto unggahan, dan isi pos buatan guru di laptop ini.</p></details>`}
     </form>`;
   $("teachX").onclick = closeTeacher;
-  setTimeout(() => $("pin1").focus(), 30);
+  // Focus now, not in a timer: a delayed focus can pull the caret back to #pin1 while
+  // the teacher (or a test) is already typing in #pin2.
+  $("pin1").focus();
   $("pinForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const p1 = $<HTMLInputElement>("pin1").value.trim(), msg = $("pinMsg");

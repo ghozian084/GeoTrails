@@ -40,7 +40,9 @@ function gate(note = ""): void {
       ${!creating && cloudEnabled ? `<div class="pin-forgot"><button type="button" class="btn ghost" id="pinForgot">Lupa PIN? Masuk dengan Google</button>
         <small>Untuk guru yang sudah punya kelas atau peta tersimpan di akun Google. Setelah masuk, Bapak/Ibu membuat PIN baru untuk perangkat ini.</small></div>` : ""}
     </form>`;
-  setTimeout(() => $("pin1").focus(), 30);
+  // Focus now, not in a timer: a delayed focus can pull the caret back to #pin1 while
+  // the teacher (or a test) is already typing in #pin2.
+  $("pin1").focus();
   document.getElementById("pinForgot")?.addEventListener("click", async () => {
     const msg = $("pinMsg");
     msg.textContent = "Memeriksa akun…";
