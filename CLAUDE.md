@@ -6,7 +6,7 @@ Pemilik: Muhammad Ghozian Kafi Ahsan, M.Pd (guru Matematika, Semesta Bilingual B
 
 ## Aturan tetap
 - Semua UI dan teks untuk siswa ditulis dalam Bahasa Indonesia. Kode dan komentar boleh berbahasa Inggris.
-- Halaman siswa ada di domain utama: `/` (RPG 2D) dan `/3d` (Blox 3D); siswa memilih tampilan di layar mulai, setelah memilih peta. Portal Guru di `/guru`. Versi klasik (denah asli dengan Mode guru lama) ada di `/klasik/` dan `/klasik/3d`, tanpa login dan tanpa backend: datanya hanya tersimpan di browser. Alamat lama (`/peta/...`, `/blox/`) dialihkan di `vercel.json`.
+- Halaman siswa ada di domain utama: `/` (RPG 2D) dan `/3d` (Blox 3D); siswa memilih tampilan di layar mulai, setelah memilih peta. Portal Guru di `/guru`. Halaman `/nyata` (Dunia Nyata) adalah trail 3D dari denah OpenStreetMap asli, lihat bagiannya di bawah. Versi klasik (denah asli dengan Mode guru lama) ada di `/klasik/` dan `/klasik/3d`, tanpa login dan tanpa backend: datanya hanya tersimpan di browser. Alamat lama (`/peta/...`, `/blox/`) dialihkan di `vercel.json`.
 - Halaman utama (siswa dan Portal Guru) boleh memakai **Firebase (Firestore, Realtime Database, Authentication) khusus untuk fitur kelas**, dengan syarat:
   - Lokasi data `asia-southeast2` (Jakarta). Google Analytics dan pelacak lain tidak diaktifkan.
   - Guru login dengan akun Google. Siswa tidak memasukkan data apa pun: mereka cukup memasukkan kode kelas atau kode sesi, dan untuk mode bersama dan hasil sesi memakai login anonim Firebase (tanpa nama/email).
@@ -35,6 +35,7 @@ Pemilik: Muhammad Ghozian Kafi Ahsan, M.Pd (guru Matematika, Semesta Bilingual B
 ## Struktur
 ```
 index.html  3d.html  guru.html   halaman siswa (RPG 2D, Blox 3D) dan Portal Guru
+nyata.html                       Dunia Nyata: trail 3D dari denah OpenStreetMap (kode di src/nyata/)
 klasik/                          versi klasik: index.html (2D) dan 3d.html
 src/
   pages/      skrip tiap halaman: siswa2d, siswa3d, guru, klasik2d, klasik3d
@@ -103,6 +104,13 @@ RINGKASAN.md  ringkasan proyek untuk sesi baru (riwayat fitur, keputusan Bapak, 
 - Mode bersama (multiplayer realtime): kelompok di kelas yang sama dan peta yang sama saling melihat avatar (2D dan 3D) dan papan skor langsung (tombol "Kelas"). Guru memantau dari Portal Guru ("Pantau langsung": peta mini dengan posisi kelompok dan papan skor) dan bisa menghapus data sesi. Model data Realtime Database: `live/{kode}/owner` (uid guru), `live/{kode}/rooms/{idPeta}/{uid}` (satu kelompok, hanya ditulis kelompok itu sendiri).
 - Size It Up (estimasi ala Magnitudle): blok opsional `estimate` di `MapPost` (`kind` "length" saja; "angle"/"area" dicadangkan, `what`, `unit`, `value` = ukuran sebenarnya, `ref` {`name`, `size`, `shape`: orang/pintu/meja}, `target.shape`, `range` slider). Pos tanpa blok itu berjalan seperti biasa. Alur di jendela pos (2D dan 3D): Jelajah → Tebak (siluet merah diubah ukurannya terhadap siluet biru, slider + tombol −/+, tanpa angka meter, kunci sekali) → Ungkap (animasi, tebakan vs sebenarnya, galat, skor) → Hitung (soal biasa) → Refleksi (satu kalimat otomatis). Yang ditebak adalah ukuran yang menjadi data soal, bukan jawabannya. Skor estimasi: galat ≤ 6% → 100, ≥ 50% → 0, linear di antaranya (konstanta `EST_FULL_PCT`, `EST_ZERO_PCT` di `src/core/estimate.ts`). Skor estimasi tampil terpisah (HUD "Estimasi", layar Selesai: skor soal + estimasi + galat rata-rata tim, Log dan CSV tabel kedua) dan hanya lokal: poin yang dikirim ke mode bersama dan sesi trail tetap poin soal. Progres menyimpan `est` per pos (`guess`, `err`, `score`; diisi `null` oleh `normalize()`). Belum ada form di editor: blok diisi lewat impor JSON. Peta bawaan kedua "Contoh Size It Up" (`src/map/sizeitup.ts`, hanya dibaca, bisa diduplikat) memakai denah Basic dan 8 pos dari `src/data/sizeitup.json`; jawabannya dihitung ulang oleh `node scripts/verify-sizeitup.mjs` (juga di `npm test`). Kode: `src/core/estimate.ts`, `src/map/silhouettes.ts`, `src/ui/estimate.ts`, `src/ui/post.ts`.
 - Kendali kelas langsung (di "Pantau langsung", per peta): tahan semua kelompok, mulai serentak dengan hitung mundur (jam server), kirim pesan ke semua kelompok (maks. 140 karakter), buka semua pos (melewati urutan Pos 0), dan kunci pos tertentu. Hanya pemilik kelas yang bisa menulis; siswa di kelas membaca. Model data: `live/{kode}/control/{idPeta}` (`hold`, `startAt`, `allOpen`, `msg`, `locked`). Kode: `src/map/control.ts` (status), `src/ui/live.ts` (layar siswa), `src/portal/monitor.ts` (tombol guru).
+
+## Dunia Nyata (`/nyata`)
+- Trail 3D di lokasi sungguhan (Tugu Muda dan Semesta), dibangun dari denah OpenStreetMap di `src/nyata/geo.json` (sudah dikemas, tidak diambil saat dimainkan; atribusi OSM wajib tampil).
+- Soal hanya tampil saat avatar di dalam lingkaran pos (`RADIUS`), hilang saat keluar. Alat ukur (klinometer, meteran laser, meteran pita) tetap bisa dipakai di luar pos. Toleransi jawaban 5%.
+- Tidak menyimpan dan tidak mengirim apa pun: progres hilang saat halaman ditutup (keputusan Bapak, Des 2026).
+- Lokasi, letak pos, dan soal ada di `src/nyata/soal.js`; dunia 3D, gerak, dan alat ukur di `src/nyata/game.js`. Tinggi Tugu Muda (11,6 m) dan gedung Semesta (3,5 m per lantai) masih perkiraan.
+- Belum tersambung ke Portal Guru dan layar mulai.
 
 ## Uji wajib (tabel jawaban kunci)
 | Pos | Input | Hasil yang diharapkan |

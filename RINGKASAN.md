@@ -64,6 +64,7 @@ Terakhir diperbarui: 18 Desember 2026, setelah fitur Size It Up.
 | #28 | Denah sekolah (foto) sebagai latar editor grid untuk dijiplak: kejelasan, penempatan, "Samakan baris dengan foto"; hanya di perangkat guru |
 | #29 | Kartu QR untuk trail fisik: guru mencetak 4 kartu per A4 (kode kelas/sesi opsional); siswa memindai, pos itu terbuka dan hasil ukur di lapangan bisa diisi (tetap lokal) |
 | (cabang) | Size It Up (ala Magnitudle): pos bisa punya blok estimasi; siswa menebak ukuran nyata dengan siluet sebelum menghitung (Jelajah → Tebak → Ungkap → Hitung → Refleksi). Skor estimasi terpisah + galat rata-rata tim. Peta bawaan "Contoh Size It Up" (8 pos) dan skrip verifikasi jawaban |
+| (cabang) | Dunia Nyata (`/nyata`): trail 3D Tugu Muda dan Semesta dari denah OpenStreetMap, soal hanya tampil di pos, klinometer dan meteran virtual. Belum tersambung ke Portal Guru |
 
 ## 5. Keputusan Bapak yang perlu diingat
 - **Hasil kelompok** hanya dikirim di dalam sesi trail yang dibuat guru, dengan kode sesi sendiri (tidak sama dengan kode kelas). Isinya hasil + jawaban angka, dan tersimpan sampai guru menghapus sesi.
