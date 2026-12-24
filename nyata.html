@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>GeoTrails Dunia Nyata</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#1b2430;--paper:#fffdf8;--bata:#b93d1f;--teduh:#5a6470;--garis:#d9d5ca}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden;background:#a9cfe6;color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible","Segoe UI",sans-serif}
+canvas{display:block;touch-action:none}#gl{position:fixed;inset:0;width:100%;height:100%}
+button,input{font:inherit;color:inherit}button{min-height:44px;border:1px solid var(--garis);border-radius:8px;background:var(--paper);padding:6px 14px;font-weight:600;cursor:pointer}
+button:hover{background:#f3efe4}button[aria-pressed=true],.utama{background:var(--bata);border-color:var(--bata);color:#fff}.utama:hover,button[aria-pressed=true]:hover{background:#9c3218}
+:focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
+.kartu{position:fixed;background:var(--paper);border-radius:12px;box-shadow:0 6px 24px #0b182833}
+#atas{left:16px;top:16px;padding:12px 14px;width:310px}h1{font-family:"Chakra Petch",sans-serif;margin:0 0 8px;font-size:22px;line-height:1.1;font-weight:700}
+.baris{display:flex;gap:8px;flex-wrap:wrap}.baris>button{flex:1}
+#peta{left:16px;bottom:16px;padding:6px;line-height:0}#mini{width:210px;height:210px;border-radius:8px;cursor:pointer}
+#peta.besar{inset:0;margin:auto;width:min(92vw,80vh);height:min(92vw,80vh);z-index:5}#peta.besar #mini{width:100%;height:100%}
+#panel{right:16px;top:16px;width:350px;max-height:calc(100% - 32px);overflow:auto;padding:16px}
+h2{font-size:19px;margin:12px 0 4px;line-height:1.2}p{margin:0 0 10px}.kecil{font-size:14px;color:var(--teduh)}
+#alat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#alat button{padding:6px 4px;font-size:14px}
+#baca{margin:10px 0;padding:10px 12px;background:#e9f0f6;border-radius:8px;min-height:64px;font-size:15px}#baca b{font-size:20px;font-variant-numeric:tabular-nums}
+#arah{display:none;align-items:center;gap:14px;margin:12px 0;padding:12px;background:#f8e6df;border-radius:8px}#arah svg{flex:none;width:44px;height:44px}#arah b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+#panel.kunci :is(#alat,#baca,#jwb,#hasil,#sumber){display:none}#panel.luar :is(#jwb,#hasil,#sumber){display:none}#panel:is(.kunci,.luar):not(.tutup) #arah{display:flex}@media(min-width:761px){#panel:is(.kunci,.luar) #arah{display:flex}}
+form{display:flex;gap:8px;align-items:center}form button{flex:none}form input{width:100%;min-height:44px;border:1px solid #9aa3ad;border-radius:8px;padding:6px 10px;background:#fff}
+#hasil{margin-top:10px;font-weight:600}#hasil.benar{color:#17663a}#hasil.salah{color:#a02a10}
+#kred{right:16px;bottom:8px;position:fixed;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}#kred a{color:#fff}
+#stik{display:none;position:fixed;left:20px;bottom:24px;width:116px;height:116px;border-radius:50%;background:#ffffff66;border:2px solid #fff;touch-action:none}#stik i{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:var(--paper)}
+#aksi{position:fixed;right:386px;bottom:20px;display:flex;gap:10px;touch-action:none}#aksi button{min-width:84px;min-height:60px;line-height:1.15;box-shadow:0 4px 14px #0b182833;user-select:none;-webkit-user-select:none;touch-action:none}#aksi small{display:block;font-size:13px;font-weight:400}#aksi button.tekan{background:#eadfc8}
+@media(pointer:coarse){#aksi small{display:none}}
+#lipat{display:none}#muat{position:fixed;inset:0;display:grid;place-items:center;background:#a9cfe6;font-size:20px;font-weight:600;z-index:9}
+@media(pointer:coarse){#stik{display:block}#peta{bottom:auto;top:16px;left:auto;right:382px}#mini{width:120px;height:120px}}
+@media(max-width:760px){#atas{left:8px;right:8px;top:8px;width:auto;padding:8px 10px}h1{font-size:18px;margin-bottom:6px}#atas .kecil{display:none}
+#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:52%;padding:10px 12px}#panel.tutup>:not(#lipat){display:none}#lipat{display:block;width:100%}
+#peta{top:126px;bottom:auto;right:8px;left:auto;padding:4px}#mini{width:96px;height:96px}#stik{bottom:84px}#kred{display:none}#aksi{right:16px;bottom:96px;flex-direction:column}#aksi button{min-width:76px}body:has(#panel:not(.tutup)) :is(#stik,#aksi){display:none}}
+#menu{display:none;position:fixed;inset:0 auto 0 0;width:min(500px,50vw);background:var(--paper);padding:clamp(24px,5vh,56px) 36px 24px;overflow:auto;flex-direction:column;z-index:4;opacity:.999}
+.dimenu #menu{display:flex}.dimenu :is(#atas,#peta,#panel,#aksi,#stik){display:none!important}
+#menu h1{font-size:clamp(38px,5vw,54px);letter-spacing:-.02em;margin:0 0 8px}#menu>p{font-size:17px;max-width:38ch;margin:0 0 22px}#menu h2{margin:0 0 10px;font-size:18px}
+#daftar{display:grid;gap:12px;margin-bottom:26px}.lok{display:flex;align-items:center;gap:16px;padding:10px;text-align:left;border-radius:12px}.lok canvas{width:104px;height:104px;border-radius:8px;flex:none}.lok strong{display:block;font-size:22px;line-height:1.2;font-weight:700}.lok span span{font-weight:400;color:var(--teduh)}
+#cara{margin:0;padding:0 0 0 20px}#cara li{margin-bottom:5px}#menu .kecil{margin:auto 0 0;padding-top:18px}
+#judul{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#judul h1{margin:0}#kemenu{min-height:44px}
+@media(max-width:760px){#menu{inset:auto 0 0;width:auto;max-height:66%;padding:20px 16px;border-radius:16px 16px 0 0}#menu h1{font-size:34px}#menu>p{font-size:16px;margin-bottom:14px}.lok canvas{width:76px;height:76px}.lok strong{font-size:19px}#daftar{margin-bottom:18px}}
+</style></head><body>
+<canvas id="gl" aria-label="Dunia 3D"></canvas>
+<main id="menu"><h1>GeoTrails Dunia Nyata</h1><p>Jelajahi tempat nyata di Semarang, ukur bangunannya, lalu pecahkan soal di tiap pos.</p><h2>Pilih lokasi</h2><div id="daftar"></div><h2>Cara main</h2><ol id="cara"><li>Datangi lingkaran merah untuk membaca soal.</li><li>Ukur dengan klinometer, meteran laser, atau meteran pita. Catat hasilnya.</li><li>Kembali ke lingkaran untuk menjawab.</li></ol><p class="kecil">Sebagian ukuran masih perkiraan dan perlu diukur ulang di lapangan.</p></main>
+<div class="kartu" id="atas"><div id="judul"><h1>Dunia Nyata</h1><button id="kemenu">Menu</button></div><div class="baris" id="lokasi"></div><p class="kecil" style="margin:8px 0 0">WASD atau panah untuk jalan, Shift untuk lari cepat, Spasi untuk lompat, seret layar untuk melihat, scroll untuk zoom.</p></div>
+<div class="kartu" id="peta"><canvas id="mini" role="button" tabindex="0" aria-label="Peta kecil dengan letak pos. Tekan untuk memperbesar."></canvas></div>
+<div id="aksi"><button id="lari" aria-pressed="false">Lari<small>Shift</small></button><button id="lompat">Lompat<small>Spasi</small></button></div>
+<div class="kartu tutup" id="panel"><button id="lipat">Cari pos</button><div class="baris" id="pilih"></div><h2 id="jdl"></h2><p id="tanya"></p>
+<div id="arah"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#b93d1f"/><path id="panah" d="M22 8 33 33 22 27 11 33Z" fill="#fff"/></svg><div><b id="jauh"></b><span id="ke"></span></div></div>
+<div id="alat"><button data-a="klino">Klino-<br>meter</button><button data-a="laser">Meteran<br>laser</button><button data-a="pita">Meteran<br>pita</button></div>
+<div id="baca" aria-live="polite"></div>
+<form id="jwb"><input id="nilai" inputmode="decimal" autocomplete="off" aria-label="Jawaban"><span id="sat"></span><button class="utama">Periksa</button></form>
+<div id="hasil" aria-live="polite"></div><p class="kecil" id="sumber" style="margin-top:12px"></p></div>
+<div id="stik" aria-hidden="true"><i></i></div>
+<div id="kred">Peta © kontributor <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div>
+<div id="muat">Menyiapkan lokasi…</div>
+<script type="module" src="/src/nyata/game.js"></script></body></html>
